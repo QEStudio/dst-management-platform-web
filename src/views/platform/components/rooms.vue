@@ -266,6 +266,119 @@
               </span>
             </v-col>
           </v-row>
+          <v-row class="d-flex align-center mt-2">
+            <v-col>
+              <v-chip
+                label
+                color="success"
+                class="mr-4"
+              >
+                EasyTier
+              </v-chip>
+              <span>{{ t('platform.rooms.dialog.easytier.title') }}</span>
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-col
+              cols="12"
+              md="6"
+            >
+              <v-text-field
+                v-model="etPeerHost"
+                :label="t('platform.rooms.dialog.easytier.peerHost')"
+                :hint="t('platform.rooms.dialog.easytier.peerHint')"
+                persistent-hint
+                density="compact"
+                @update:model-value="saveEtPeerHost"
+              />
+              <v-chip
+                v-if="etListenPort"
+                label
+                color="info"
+                class="mt-2"
+              >
+                udp://{{ etPeerHost || 'IP/域名' }}:{{ etListenPort }}
+              </v-chip>
+            </v-col>
+            <v-col
+              cols="12"
+              md="6"
+            >
+              <div class="text-caption mb-2">
+                {{ t('platform.rooms.dialog.easytier.direct') }}
+              </div>
+              <v-chip
+                v-for="addr in etDirectAddrs"
+                :key="addr"
+                label
+                color="info"
+                class="mr-2"
+              >
+                {{ addr }}
+              </v-chip>
+              <span v-if="etDirectAddrs.length===0">-</span>
+            </v-col>
+          </v-row>
+          <v-row v-if="etDevices.length!==0">
+            <v-col>
+              <div class="text-caption mb-2">
+                {{ t('platform.rooms.dialog.easytier.members') }}
+              </div>
+              <v-chip
+                v-for="d in etDevices"
+                :key="d.id"
+                label
+                class="mr-2 mb-2"
+              >
+                {{ d.name }} · {{ d.virtualIP }}
+                <v-btn
+                  size="x-small"
+                  variant="text"
+                  color="primary"
+                  class="ml-1"
+                  @click="downloadEtClientConfig(d)"
+                >
+                  {{ t('platform.rooms.dialog.easytier.download') }}
+                </v-btn>
+              </v-chip>
+            </v-col>
+          </v-row>
+          <v-row class="d-flex align-center">
+            <v-col
+              cols="12"
+              md="6"
+            >
+              <v-text-field
+                v-model="etNewDeviceName"
+                :label="t('platform.rooms.dialog.easytier.deviceName')"
+                density="compact"
+                hide-details
+                @keyup.enter="createEtDeviceAndDownload"
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              md="6"
+              class="d-flex align-center"
+            >
+              <v-btn
+                color="success"
+                prepend-icon="ri-download-line"
+                :loading="etCreating"
+                @click="createEtDeviceAndDownload"
+              >
+                {{ t('platform.rooms.dialog.easytier.createAndDownload') }}
+              </v-btn>
+            </v-col>
+          </v-row>
+          <v-alert
+            color="info"
+            density="compact"
+            variant="tonal"
+            class="mt-2 mb-4"
+          >
+            {{ t('platform.rooms.dialog.easytier.tip') }}
+          </v-alert>
           <v-alert
             v-if="detailForm.screens.length!==0"
             color="primary"
@@ -432,6 +545,7 @@ import { useDisplay } from "vuetify/framework"
 import { useI18n } from "vue-i18n"
 import roomApi from "@/api/room.js"
 import platformApi from "@/api/platform.js"
+import easytierApi from "@/api/easytier.js"
 import { parseModLua } from "@/utils/tools.js"
 import useGlobalStore from "@store/global.js"
 import { showSnackbar } from "@/utils/snackbar.js"
@@ -491,6 +605,117 @@ const detailForm = ref({
 
 const detailDialogLoading = ref(false)
 
+// EasyTier 组网接入（房间详情弹窗）：展示接入地址与直连地址，
+// 可直接登记设备到本房间组并下载 client.toml（常规 VPN 客户端快速接入方式）。
+const etListenPort = ref(0)
+const etVirtualIP = ref('')
+const etDirectAddrs = ref([])
+const etDevices = ref([])
+const etNewDeviceName = ref('')
+const etPeerHost = ref(localStorage.getItem('dmp.easytier.peerHost') || '')
+const etCreating = ref(false)
+
+const saveEtPeerHost = value => {
+  localStorage.setItem('dmp.easytier.peerHost', value || '')
+}
+
+const loadEtDevices = async roomID => {
+  try {
+    const response = await easytierApi.devices.get()
+    if (response.code === 200 && response.data && response.data.devices) {
+      etDevices.value = response.data.devices.filter(d => d.group === `room-${roomID}`)
+    }
+  } catch (_) {
+    etDevices.value = []
+  }
+}
+
+const loadRoomEasyTier = async row => {
+  try {
+    const response = await easytierApi.settings.get()
+    if (response.code === 200 && response.data) {
+      etListenPort.value = response.data.listenPort || 0
+      etVirtualIP.value = response.data.virtualIP || ''
+    }
+  } catch (_) {}
+  etDirectAddrs.value = etVirtualIP.value && row.worlds ? row.worlds.map(w => `${etVirtualIP.value}:${w.serverPort}`) : []
+  await loadEtDevices(row.id)
+}
+
+const buildEtClientToml = cfg => {
+  const prefix = (cfg.virtualSubnet || '').split('/')[1] || '24'
+  const host = (etPeerHost.value || '').trim()
+
+  return `# DMP 面板生成：easytier-core -c client.toml 即可入网（需管理员权限开启 TUN）
+hostname = "${cfg.deviceName || 'player'}"
+ipv4 = "${cfg.deviceVirtualIP}/${prefix}"
+
+[network_identity]
+network_name = "${cfg.networkName}"
+network_secret = "${cfg.networkSecret}"
+
+[[peer]]
+uri = "udp://${host}:${cfg.listenPort}"
+
+[flags]
+bind_device = false
+`
+}
+
+const downloadEtClientConfig = async device => {
+  if (!(etPeerHost.value || '').trim()) {
+    showSnackbar(t('platform.rooms.dialog.easytier.peerRequired'), 'error')
+
+    return false
+  }
+  const response = await easytierApi.clientConfig.get({ deviceId: device.id })
+  if (response.code !== 200) {
+    showSnackbar(response.message, 'error')
+
+    return false
+  }
+  const cfg = response.data
+  const blob = new Blob([buildEtClientToml(cfg)], { type: 'text/plain;charset=utf-8' })
+  const link = document.createElement('a')
+
+  link.href = URL.createObjectURL(blob)
+  link.download = `easytier-${(cfg.deviceName || device.name || 'player').replace(/[^\w.-]+/g, '_')}.toml`
+  link.click()
+  URL.revokeObjectURL(link.href)
+
+  return true
+}
+
+const createEtDeviceAndDownload = async () => {
+  const name = (etNewDeviceName.value || '').trim()
+  if (!name) {
+    showSnackbar(t('platform.rooms.dialog.easytier.nameRequired'), 'error')
+
+    return
+  }
+  if (!(etPeerHost.value || '').trim()) {
+    showSnackbar(t('platform.rooms.dialog.easytier.peerRequired'), 'error')
+
+    return
+  }
+  etCreating.value = true
+  try {
+    const response = await easytierApi.devices.post({ name, group: `room-${detailForm.value.id}` })
+    if (response.code !== 200) {
+      showSnackbar(response.message, 'error')
+
+      return
+    }
+    if (await downloadEtClientConfig(response.data)) {
+      showSnackbar(t('platform.rooms.dialog.easytier.created', { ip: response.data.virtualIP }))
+    }
+    etNewDeviceName.value = ''
+    await loadEtDevices(detailForm.value.id)
+  } finally {
+    etCreating.value = false
+  }
+}
+
 const openDetailDialog = async row => {
   detailDialog.value = true
   detailDialogLoading.value = true
@@ -531,6 +756,7 @@ const openDetailDialog = async row => {
     ports: ports,
     screens: screens,
   }
+  await loadRoomEasyTier(row)
   detailDialogLoading.value = false
 }
 
