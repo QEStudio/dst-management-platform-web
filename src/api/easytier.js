@@ -1,0 +1,89 @@
+import http from "@/utils/axios"
+
+// EasyTier Hub 服务器集成接口（后端 app/easytier，仅管理员可用）
+export default {
+  settings: {
+    url: `/easytier/settings`,
+    get: async function (data) {
+      return await http.get(this.url, data)
+    },
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
+  status: {
+    url: `/easytier/status`,
+    get: async function (data) {
+      return await http.get(this.url, data)
+    },
+  },
+  start: {
+    url: `/easytier/start`,
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
+  stop: {
+    url: `/easytier/stop`,
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
+  restart: {
+    url: `/easytier/restart`,
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
+  devices: {
+    url: `/easytier/devices`,
+    get: async function (data) {
+      return await http.get(this.url, data)
+    },
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
+  deviceUpdate: {
+    url: `/easytier/devices/update`,
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
+  deviceDelete: {
+    url: `/easytier/devices/delete`,
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
+  deviceAdmin: {
+    url: `/easytier/devices/admin`,
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
+  peers: {
+    url: `/easytier/peers`,
+    get: async function (data) {
+      return await http.get(this.url, data)
+    },
+  },
+  aclStats: {
+    url: `/easytier/acl/stats`,
+    get: async function (data) {
+      return await http.get(this.url, data)
+    },
+  },
+  aclApply: {
+    url: `/easytier/acl/apply`,
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
+  clientConfig: {
+    url: `/easytier/client_config`,
+    get: async function (data) {
+      return await http.get(this.url, data)
+    },
+  },
+}

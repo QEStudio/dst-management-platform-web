@@ -27,6 +27,9 @@
     <v-tab value="BannedMods">
       {{ t('platform.tab.bannedMods') }}
     </v-tab>
+    <v-tab value="EasyTier">
+      {{ t('platform.tab.easytier') }}
+    </v-tab>
   </v-tabs>
   <v-tabs-window v-model="activeTabName">
     <v-tabs-window-item value="Overview">
@@ -95,6 +98,17 @@
         <plugins />
       </v-container>
     </v-tabs-window-item>
+    <v-tabs-window-item value="EasyTier">
+      <v-container
+        fluid
+        :height="calculateContainerSize()"
+        width="100%"
+        class="w-100"
+        style="overflow-y: auto"
+      >
+        <easytier />
+      </v-container>
+    </v-tabs-window-item>
     <v-tabs-window-item value="BannedMods">
       <v-container
         fluid
@@ -119,6 +133,7 @@ import Settings from "@/views/platform/components/settings.vue"
 import Rooms from "@/views/platform/components/rooms.vue"
 import Plugins from "@/views/platform/components/plugins.vue"
 import BannedMods from "@/views/platform/components/bannedMods.vue"
+import EasyTier from "@/views/platform/components/easytier.vue"
 
 
 const { t } = useI18n()
