@@ -264,6 +264,11 @@
             density="comfortable"
           />
         </v-col>
+        <v-col cols="12">
+          <div class="text-subtitle-2">
+            {{ t('platform.easytier.settings.defaultGroup') }}
+          </div>
+        </v-col>
         <v-col
           cols="12"
           md="6"
@@ -288,12 +293,50 @@
             density="comfortable"
           />
         </v-col>
+        <v-col cols="12">
+          <div class="text-subtitle-2">
+            {{ t('platform.easytier.settings.adminGroup') }}
+          </div>
+          <div class="text-caption text-medium-emphasis">
+            {{ t('platform.easytier.settings.adminGroupTip') }}
+          </div>
+        </v-col>
+        <v-col
+          cols="12"
+          md="6"
+        >
+          <v-text-field
+            v-model="form.adminTcpPorts"
+            :label="t('platform.easytier.settings.adminTcpPorts')"
+            :hint="t('platform.easytier.settings.portsHint')"
+            persistent-hint
+            density="comfortable"
+          />
+        </v-col>
+        <v-col
+          cols="12"
+          md="6"
+        >
+          <v-text-field
+            v-model="form.adminUdpPorts"
+            :label="t('platform.easytier.settings.adminUdpPorts')"
+            :hint="t('platform.easytier.settings.portsHint')"
+            persistent-hint
+            density="comfortable"
+          />
+        </v-col>
       </v-row>
       <div class="text-caption text-medium-emphasis mt-2">
         {{ t('platform.easytier.settings.effectiveTcp') }}: {{ settings.effectiveTcpPorts || '-' }}
       </div>
       <div class="text-caption text-medium-emphasis">
         {{ t('platform.easytier.settings.effectiveUdp') }}: {{ settings.effectiveUdpPorts || '-' }}
+      </div>
+      <div class="text-caption text-medium-emphasis">
+        {{ t('platform.easytier.settings.effectiveAdminTcp') }}: {{ settings.effectiveAdminTcpPorts || '-' }}
+      </div>
+      <div class="text-caption text-medium-emphasis">
+        {{ t('platform.easytier.settings.effectiveAdminUdp') }}: {{ settings.effectiveAdminUdpPorts || '-' }}
       </div>
     </v-card-text>
   </v-card>
@@ -347,7 +390,7 @@
       <v-row>
         <v-col
           cols="12"
-          md="4"
+          md="3"
         >
           <v-text-field
             v-model="newDevice.name"
@@ -358,7 +401,19 @@
         </v-col>
         <v-col
           cols="12"
-          md="3"
+          md="2"
+        >
+          <v-select
+            v-model="newDevice.group"
+            :items="groupItems"
+            :label="t('platform.easytier.devices.group')"
+            density="comfortable"
+            hide-details
+          />
+        </v-col>
+        <v-col
+          cols="12"
+          md="2"
         >
           <v-text-field
             v-model="newDevice.virtualIP"
@@ -411,6 +466,9 @@
                 {{ t('platform.easytier.devices.virtualIP') }}
               </th>
               <th class="text-left">
+                {{ t('platform.easytier.devices.group') }}
+              </th>
+              <th class="text-left">
                 {{ t('platform.easytier.devices.state') }}
               </th>
               <th class="text-left">
@@ -427,7 +485,7 @@
           <tbody>
             <tr v-if="devices.length === 0">
               <td
-                colspan="6"
+                colspan="7"
                 class="text-center text-medium-emphasis py-6"
               >
                 {{ t('platform.easytier.devices.empty') }}
@@ -451,6 +509,17 @@
                 </v-chip>
               </td>
               <td>{{ device.virtualIP }}</td>
+              <td>
+                <v-select
+                  :model-value="deviceGroup(device)"
+                  :items="groupItems"
+                  density="compact"
+                  variant="underlined"
+                  hide-details
+                  :disabled="device.isAdmin"
+                  @update:model-value="value => changeGroup(device, value)"
+                />
+              </td>
               <td>
                 <v-chip
                   size="small"
@@ -605,7 +674,13 @@ const settings = ref(null)
 const status = ref({})
 const devices = ref([])
 const unregisteredPeers = ref([])
-const newDevice = reactive({ name: '', virtualIP: '', remark: '' })
+const newDevice = reactive({ name: '', virtualIP: '', remark: '', group: 'default' })
+
+const groupItems = [
+  { title: t('platform.easytier.devices.groupDefault'), value: 'default' },
+  { title: t('platform.easytier.devices.groupAdmin'), value: 'admin' },
+]
+
 const newSecret = ref('')
 
 const statusLoading = ref(false)
@@ -623,6 +698,8 @@ const form = reactive({
   networkName: 'easylan',
   tcpPorts: '',
   udpPorts: '',
+  adminTcpPorts: '',
+  adminUdpPorts: '',
   corePath: '',
   rpcPortal: '127.0.0.1:15888',
 })
@@ -647,6 +724,8 @@ const loadSettings = async () => {
     form.networkName = response.data.networkName
     form.tcpPorts = response.data.tcpPorts
     form.udpPorts = response.data.udpPorts
+    form.adminTcpPorts = response.data.adminTcpPorts || response.data.tcpPorts
+    form.adminUdpPorts = response.data.adminUdpPorts || response.data.udpPorts
     form.corePath = response.data.corePath || ''
     form.rpcPortal = response.data.rpcPortal
     newSecret.value = ''
@@ -709,6 +788,8 @@ const saveSettings = async () => {
       networkName: form.networkName,
       tcpPorts: form.tcpPorts,
       udpPorts: form.udpPorts,
+      adminTcpPorts: form.adminTcpPorts,
+      adminUdpPorts: form.adminUdpPorts,
       corePath: form.corePath,
       rpcPortal: form.rpcPortal,
     }
@@ -734,12 +815,14 @@ const createDevice = async () => {
       name: newDevice.name.trim(),
       virtualIP: newDevice.virtualIP.trim(),
       remark: newDevice.remark.trim(),
+      group: newDevice.group,
     })
 
     showSnackbar(response.message)
     newDevice.name = ''
     newDevice.virtualIP = ''
     newDevice.remark = ''
+    newDevice.group = 'default'
     await Promise.all([loadDevices(), loadSettings()])
   } finally {
     deviceCreating.value = false
@@ -750,6 +833,19 @@ const toggleDevice = async (device, enabled) => {
   try {
     await easytierApi.deviceUpdate.post({ id: device.id, enabled })
     device.enabled = enabled
+  } catch {
+    await loadDevices()
+  }
+}
+
+const deviceGroup = device => device.group || (device.isAdmin ? 'admin' : 'default')
+
+const changeGroup = async (device, group) => {
+  try {
+    const response = await easytierApi.deviceUpdate.post({ id: device.id, group })
+
+    showSnackbar(response.message)
+    device.group = group
   } catch {
     await loadDevices()
   }
