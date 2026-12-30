@@ -1489,7 +1489,7 @@ export default {
         copied: 'Copied to clipboard',
         copyFailed: 'Copy failed; please select and copy manually',
         subTitle: 'Subscribe Link',
-        subTip: 'Send the link to the player; opening it downloads client.toml (no login; the link itself is the credential — leaking it equals leaking the secret. Rotating invalidates the old one)',
+        subTip: 'Send the link to the player; opening it downloads client.toml (no login; the link itself is the credential — leaking it equals leaking the secret. Rotating invalidates the old one. The link uses the same port number as the tunnel: TCP for config download, UDP for tunnel traffic, so only one port needs forwarding)',
         subCopy: 'Copy Subscribe Link',
         subCopied: 'Subscribe link copied',
         subRotate: 'Rotate Link',

@@ -703,7 +703,17 @@ const copyEtSubscribeLink = async device => {
     return
   }
   const peer = (etPeerHost.value || '').trim()
-  const url = `${location.origin}${response.data.path}${peer ? `?peer=${encodeURIComponent(peer)}` : ''}`
+  const listenPort = response.data.listenPort || 0
+
+
+  // 同端口订阅服务在接入端口号的 TCP 上（与 UDP 隧道同号），有公网地址时链接直拼该端口
+  let url = `${location.origin}${response.data.path}`
+  if (peer && listenPort) {
+    url = `http://${peer}:${listenPort}${response.data.path}`
+  } else if (peer) {
+    url = `${url}?peer=${encodeURIComponent(peer)}`
+  }
+
   try {
     await navigator.clipboard.writeText(url)
     showSnackbar(t('platform.rooms.dialog.easytier.subCopied'))
