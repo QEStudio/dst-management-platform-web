@@ -2,6 +2,8 @@
 
 本文件用于指导 Codex（Codex.ai/code）在此代码仓库中开展工作。
 
+> **本地 fork 提示**：本仓库是面向 Simpfun 容器运行环境的第三方定制版（非 DMP 原仓库前端）。本地分支、提交流程、上游同步与前后端构建交付纪律见 [`custom/AGENT.md`](custom/AGENT.md)；定制代码只放在 `custom` 分支，`master` 是上游镜像，禁止直接修改；`origin` 是 `QEStudio/dst-management-platform-web`，上游是 `miracleEverywhere/dst-management-platform-web`。
+
 ## 项目概述
 
 本项目是 [DMP（Don't Starve Together Management Platform）](https://github.com/miracleEverywhere/dst-management-platform-api) 的前端，是一个用于管理《饥荒联机版》（DST）游戏服务器的 Web 管理后台。项目基于 [materio-vuetify-vuejs-admin-template](https://github.com/themeselection/materio-vuetify-vuejs-admin-template-free) 构建，standard 形态的构建产物会嵌入 Go 后端的 `embedFS/dist` 目录。
