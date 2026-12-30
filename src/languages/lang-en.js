@@ -1428,6 +1428,7 @@ export default {
         effectiveUdp: 'Effective: default group UDP',
         effectiveAdminTcp: 'Effective: admin group TCP (panel port carved out)',
         effectiveAdminUdp: 'Effective: admin group UDP',
+        adminJoinFile: 'Admin join info file (the admin follows it to join the network and reach the panel through the tunnel; contains the network secret and is auto-generated in the local data directory)',
         defaultGroup: 'Default Group',
         adminGroup: 'Admin Group',
       },

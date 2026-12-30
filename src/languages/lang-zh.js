@@ -1428,6 +1428,7 @@ export default {
         effectiveUdp: '当前生效：默认网络组 UDP',
         effectiveAdminTcp: '当前生效：管理员网络组 TCP（已雕刻管理口）',
         effectiveAdminUdp: '当前生效：管理员网络组 UDP',
+        adminJoinFile: '管理员接入信息文件（管理员照此加入组网并经隧道进面板；含网络密钥，文件已自动生成在本机数据目录）',
         defaultGroup: '默认网络组配置',
         adminGroup: '管理员网络组配置',
       },

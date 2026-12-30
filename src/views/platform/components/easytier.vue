@@ -338,6 +338,9 @@
       <div class="text-caption text-medium-emphasis">
         {{ t('platform.easytier.settings.effectiveAdminUdp') }}: {{ settings.effectiveAdminUdpPorts || '-' }}
       </div>
+      <div class="text-caption text-medium-emphasis mt-2">
+        {{ t('platform.easytier.settings.adminJoinFile') }}: {{ settings.adminJoinFile || '-' }}
+      </div>
     </v-card-text>
   </v-card>
 
