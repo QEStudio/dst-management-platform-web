@@ -1375,7 +1375,15 @@ const subscribeRotating = ref(false)
 const loadSubscribeLink = async (deviceId, reset) => {
   const response = await easytierApi.subscribe.post({ deviceId, reset: !!reset })
   if (response.code === 200 && response.data) {
-    subscribeUrl.value = `${location.origin}${response.data.path}`
+    const { path, listenPort } = response.data
+    if (listenPort) {
+      // 同端口订阅服务在接入端口号的 TCP 上（与 UDP 隧道同号）：链接拼当前主机名 + 该端口
+      const host = location.hostname.includes(':') ? `[${location.hostname}]` : location.hostname
+
+      subscribeUrl.value = `http://${host}:${listenPort}${path}`
+    } else {
+      subscribeUrl.value = `${location.origin}${path}`
+    }
 
     return true
   }

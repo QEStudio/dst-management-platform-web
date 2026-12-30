@@ -1489,7 +1489,7 @@ export default {
         copied: '已复制到剪贴板',
         copyFailed: '复制失败，请手动选中文本复制',
         subTitle: '订阅链接',
-        subTip: '把链接发给玩家，打开即可下载 client.toml（免登录，链接即凭证，泄露等同密钥泄露；更换链接后旧链接立即失效）',
+        subTip: '把链接发给玩家，打开即可下载 client.toml（免登录，链接即凭证，泄露等同密钥泄露；更换链接后旧链接立即失效；链接端口与隧道接入同号：TCP 下载配置、UDP 走隧道，服务器只需转发这一个端口号）',
         subCopy: '复制订阅链接',
         subCopied: '订阅链接已复制',
         subRotate: '更换链接',
