@@ -1426,7 +1426,7 @@ export default {
         adminTcpPorts: 'TCP ports allowed for the admin group',
         adminUdpPorts: 'UDP ports allowed for the admin group',
         adminGroupTip: 'Admin-group devices may only reach the ports listed here (the panel port is carved out automatically, regardless of membership). To reach the panel yourself, transfer the admin device role to your device.',
-        portsHint: 'Comma separated, ranges like 8000-9000 allowed; must not be empty (empty means allow all ports); the panel port is carved out automatically and only the admin device may reach it',
+        portsHint: 'Comma separated, ranges like 8000-9000 allowed; leave empty to allow no ports; the panel port is carved out automatically and only the admin device may reach it',
         corePath: 'easytier-core path (empty = auto-detect)',
         rpcPortal: 'RPC portal address',
         rpcPortalHint: 'Loopback only; the RPC portal is never exposed through the tunnel',
@@ -1488,6 +1488,9 @@ export default {
         builtinTip: 'Built-in groups (default / admin) cannot be deleted or renamed, ports only; custom groups can be created, renamed and deleted freely (a group with devices cannot be deleted). The panel port is carved out of every group; only the admin device can reach the panel through the tunnel.',
         effective: 'Effective (panel port carved out)',
         confirmDelete: 'Delete network group "{name}"? The group must have no devices.',
+        roomGroup: 'Room Group',
+        roomManagedTip: 'This group is synced from a room automatically: created with the room, world ports follow room settings, removed when the room is deleted (member devices move back to the default group).',
+        reservedTip: 'Reserved ports: panel port {mgmt} is carved out automatically (admin device only), RPC port {rpc} is banned from all groups, listen port {listen} is banned from UDP allow lists.',
         empty: 'No network groups yet',
       },
       stats: {
