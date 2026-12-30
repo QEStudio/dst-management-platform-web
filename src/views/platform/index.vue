@@ -106,7 +106,7 @@
         class="w-100"
         style="overflow-y: auto"
       >
-        <easytier />
+        <easy-tier />
       </v-container>
     </v-tabs-window-item>
     <v-tabs-window-item value="BannedMods">
