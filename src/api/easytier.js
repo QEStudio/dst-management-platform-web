@@ -107,4 +107,12 @@ export default {
       return await http.get(this.url, data)
     },
   },
+
+  // 生成/轮换设备订阅令牌（返回订阅路径，前端拼 origin 成完整链接）
+  subscribe: {
+    url: `/easytier/devices/subscribe`,
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
 }

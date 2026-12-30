@@ -340,6 +340,14 @@
                 >
                   {{ t('platform.rooms.dialog.easytier.download') }}
                 </v-btn>
+                <v-btn
+                  size="x-small"
+                  variant="text"
+                  color="success"
+                  @click="copyEtSubscribeLink(d)"
+                >
+                  {{ t('platform.rooms.dialog.easytier.subLink') }}
+                </v-btn>
               </v-chip>
             </v-col>
           </v-row>
@@ -684,6 +692,24 @@ const downloadEtClientConfig = async device => {
   URL.revokeObjectURL(link.href)
 
   return true
+}
+
+// 订阅链接：免登录拉取该设备 client.toml 的链接（带 peer 时拨入主机固定为所填公网地址）
+const copyEtSubscribeLink = async device => {
+  const response = await easytierApi.subscribe.post({ deviceId: device.id })
+  if (response.code !== 200) {
+    showSnackbar(response.message, 'error')
+
+    return
+  }
+  const peer = (etPeerHost.value || '').trim()
+  const url = `${location.origin}${response.data.path}${peer ? `?peer=${encodeURIComponent(peer)}` : ''}`
+  try {
+    await navigator.clipboard.writeText(url)
+    showSnackbar(t('platform.rooms.dialog.easytier.subCopied'))
+  } catch (_) {
+    showSnackbar(t('platform.rooms.dialog.easytier.subCopyFailed'), 'error')
+  }
 }
 
 const createEtDeviceAndDownload = async () => {
