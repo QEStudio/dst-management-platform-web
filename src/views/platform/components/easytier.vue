@@ -21,6 +21,13 @@
           <v-btn
             class="mr-2"
             variant="tonal"
+            icon="ri-settings-3-line"
+            :title="t('platform.easytier.settings.open')"
+            @click="settingsDialog = true"
+          />
+          <v-btn
+            class="mr-2"
+            variant="tonal"
             icon="ri-refresh-line"
             :loading="statusLoading"
             @click="refreshAll"
@@ -116,6 +123,12 @@
         </v-col>
       </v-row>
       <div
+        v-if="settings"
+        class="text-caption text-medium-emphasis mt-2"
+      >
+        {{ t('platform.easytier.settings.adminJoinFile') }}: {{ settings.adminJoinFile || '-' }}
+      </div>
+      <div
         v-if="status.exitError"
         class="text-error text-caption mt-2"
       >
@@ -125,242 +138,141 @@
   </v-card>
 
   <v-card
-    v-if="settings"
     class="mb-4"
-    :loading="settingsLoading"
+    :loading="groupsLoading"
   >
     <v-card-title>
       <div class="card-header">
-        <div>{{ t('platform.easytier.settings.title') }}</div>
+        <div>{{ t('platform.easytier.groups.title') }}</div>
         <div>
           <v-btn
-            :loading="settingsSaving"
             color="primary"
-            @click="saveSettings"
+            prepend-icon="ri-add-line"
+            @click="openNewGroup"
           >
-            {{ t('platform.easytier.settings.save') }}
+            {{ t('platform.easytier.groups.new') }}
           </v-btn>
         </div>
       </div>
     </v-card-title>
     <v-card-text>
-      <v-row>
-        <v-col
-          cols="12"
-          md="4"
-        >
-          <v-switch
-            v-model="form.enabled"
-            :label="t('platform.easytier.settings.enabled')"
-            color="primary"
-            density="comfortable"
-            hide-details
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          md="4"
-        >
-          <v-switch
-            :model-value="true"
-            disabled
-            :label="t('platform.easytier.settings.noTun')"
-            color="primary"
-            density="comfortable"
-            hide-details
-            :hint="t('platform.easytier.settings.noTunTip')"
-            persistent-hint
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          md="4"
-        >
-          <v-text-field
-            :model-value="settings.mgmtPort"
-            disabled
-            :label="t('platform.easytier.settings.mgmtPort')"
-            density="comfortable"
-            hide-details
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="4"
-        >
-          <v-number-input
-            v-model="form.listenPort"
-            :label="t('platform.easytier.settings.listenPort')"
-            :hint="t('platform.easytier.settings.listenPortHint', { port: settings.listenPortEnvDefault })"
-            persistent-hint
-            :min="1"
-            :max="65535"
-            density="comfortable"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="4"
-        >
-          <v-text-field
-            v-model="form.virtualIP"
-            :label="t('platform.easytier.settings.virtualIP')"
-            :hint="`${t('platform.easytier.settings.virtualSubnet')}: ${settings.virtualSubnet}`"
-            persistent-hint
-            density="comfortable"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="4"
-        >
-          <v-text-field
-            v-model="form.networkName"
-            :label="t('platform.easytier.settings.networkName')"
-            density="comfortable"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="4"
-        >
-          <v-text-field
-            v-model="newSecret"
-            type="password"
-            autocomplete="new-password"
-            :label="t('platform.easytier.settings.networkSecret')"
-            :hint="settings.hasSecret ? t('platform.easytier.settings.networkSecretHint') : t('platform.easytier.settings.networkSecretUnset')"
-            persistent-hint
-            density="comfortable"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="4"
-        >
-          <v-text-field
-            v-model="form.corePath"
-            :label="t('platform.easytier.settings.corePath')"
-            :hint="settings.corePathResolved"
-            persistent-hint
-            density="comfortable"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="4"
-        >
-          <v-text-field
-            v-model="form.rpcPortal"
-            :label="t('platform.easytier.settings.rpcPortal')"
-            :hint="t('platform.easytier.settings.rpcPortalHint')"
-            persistent-hint
-            density="comfortable"
-          />
-        </v-col>
-        <v-col cols="12">
-          <div class="text-subtitle-2">
-            {{ t('platform.easytier.settings.defaultGroup') }}
-          </div>
-        </v-col>
-        <v-col
-          cols="12"
-          md="6"
-        >
-          <v-text-field
-            v-model="form.tcpPorts"
-            :label="t('platform.easytier.settings.tcpPorts')"
-            :hint="t('platform.easytier.settings.portsHint')"
-            persistent-hint
-            density="comfortable"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          md="6"
-        >
-          <v-text-field
-            v-model="form.udpPorts"
-            :label="t('platform.easytier.settings.udpPorts')"
-            :hint="t('platform.easytier.settings.portsHint')"
-            persistent-hint
-            density="comfortable"
-          />
-        </v-col>
-        <v-col cols="12">
-          <div class="text-subtitle-2">
-            {{ t('platform.easytier.settings.adminGroup') }}
-          </div>
-          <div class="text-caption text-medium-emphasis">
-            {{ t('platform.easytier.settings.adminGroupTip') }}
-          </div>
-        </v-col>
-        <v-col
-          cols="12"
-          md="6"
-        >
-          <v-text-field
-            v-model="form.adminTcpPorts"
-            :label="t('platform.easytier.settings.adminTcpPorts')"
-            :hint="t('platform.easytier.settings.portsHint')"
-            persistent-hint
-            density="comfortable"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          md="6"
-        >
-          <v-text-field
-            v-model="form.adminUdpPorts"
-            :label="t('platform.easytier.settings.adminUdpPorts')"
-            :hint="t('platform.easytier.settings.portsHint')"
-            persistent-hint
-            density="comfortable"
-          />
-        </v-col>
-      </v-row>
-      <div class="text-caption text-medium-emphasis mt-2">
-        {{ t('platform.easytier.settings.effectiveTcp') }}: {{ settings.effectiveTcpPorts || '-' }}
+      <div class="text-caption text-medium-emphasis mb-3">
+        {{ t('platform.easytier.groups.builtinTip') }}
       </div>
-      <div class="text-caption text-medium-emphasis">
-        {{ t('platform.easytier.settings.effectiveUdp') }}: {{ settings.effectiveUdpPorts || '-' }}
-      </div>
-      <div class="text-caption text-medium-emphasis">
-        {{ t('platform.easytier.settings.effectiveAdminTcp') }}: {{ settings.effectiveAdminTcpPorts || '-' }}
-      </div>
-      <div class="text-caption text-medium-emphasis">
-        {{ t('platform.easytier.settings.effectiveAdminUdp') }}: {{ settings.effectiveAdminUdpPorts || '-' }}
-      </div>
-      <div class="text-caption text-medium-emphasis mt-2">
-        {{ t('platform.easytier.settings.adminJoinFile') }}: {{ settings.adminJoinFile || '-' }}
-      </div>
+      <v-sheet
+        rounded
+        border
+      >
+        <v-table>
+          <thead>
+            <tr>
+              <th class="text-left">
+                {{ t('platform.easytier.groups.name') }}
+              </th>
+              <th class="text-left">
+                {{ t('platform.easytier.groups.members') }}
+              </th>
+              <th class="text-left">
+                {{ t('platform.easytier.groups.tcpPorts') }}
+              </th>
+              <th class="text-left">
+                {{ t('platform.easytier.groups.udpPorts') }}
+              </th>
+              <th class="text-right">
+                {{ t('platform.easytier.devices.actions') }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="groups.length === 0">
+              <td
+                colspan="5"
+                class="text-center text-medium-emphasis py-6"
+              >
+                {{ t('platform.easytier.groups.empty') }}
+              </td>
+            </tr>
+            <tr
+              v-for="group in groups"
+              :key="group.id"
+            >
+              <td>
+                <span class="font-weight-medium">{{ group.name }}</span>
+                <v-chip
+                  class="ml-2"
+                  size="x-small"
+                  label
+                  variant="tonal"
+                  :color="group.builtin ? 'primary' : 'secondary'"
+                >
+                  {{ groupChipLabel(group) }}
+                </v-chip>
+              </td>
+              <td>
+                {{ group.memberCount }}
+                <span
+                  v-if="group.members && group.members.length"
+                  class="text-caption text-medium-emphasis"
+                >
+                  ({{ group.members.join(', ') }})
+                </span>
+              </td>
+              <td>
+                <div>{{ group.tcpPorts || '-' }}</div>
+                <div
+                  v-if="group.effectiveTcpPorts && group.effectiveTcpPorts !== group.tcpPorts"
+                  class="text-caption text-medium-emphasis"
+                >
+                  {{ t('platform.easytier.groups.effective') }}: {{ group.effectiveTcpPorts }}
+                </div>
+              </td>
+              <td>
+                <div>{{ group.udpPorts || '-' }}</div>
+                <div
+                  v-if="group.effectiveUdpPorts && group.effectiveUdpPorts !== group.udpPorts"
+                  class="text-caption text-medium-emphasis"
+                >
+                  {{ t('platform.easytier.groups.effective') }}: {{ group.effectiveUdpPorts }}
+                </div>
+              </td>
+              <td class="text-right">
+                <v-btn
+                  size="small"
+                  variant="text"
+                  @click="openEditGroup(group)"
+                >
+                  {{ t('platform.easytier.groups.edit') }}
+                </v-btn>
+                <v-btn
+                  v-if="!group.builtin"
+                  size="small"
+                  variant="text"
+                  color="error"
+                  @click="askDeleteGroup(group)"
+                >
+                  {{ t('platform.easytier.groups.delete') }}
+                </v-btn>
+              </td>
+            </tr>
+          </tbody>
+        </v-table>
+      </v-sheet>
     </v-card-text>
   </v-card>
 
-  <v-card :loading="devicesLoading">
+  <v-card
+    class="mb-4"
+    :loading="devicesLoading"
+  >
     <v-card-title>
       <div class="card-header">
         <div>{{ t('platform.easytier.devices.title') }}</div>
         <div>
           <v-btn
-            class="mr-2"
             variant="tonal"
             @click="applyACL"
           >
             {{ t('platform.easytier.acl.apply') }}
-          </v-btn>
-          <v-btn
-            variant="tonal"
-            @click="showACLStats"
-          >
-            {{ t('platform.easytier.acl.stats') }}
           </v-btn>
         </div>
       </div>
@@ -475,6 +387,9 @@
                 {{ t('platform.easytier.devices.state') }}
               </th>
               <th class="text-left">
+                {{ t('platform.easytier.devices.traffic') }}
+              </th>
+              <th class="text-left">
                 {{ t('platform.easytier.devices.lastSeen') }}
               </th>
               <th class="text-left">
@@ -488,7 +403,7 @@
           <tbody>
             <tr v-if="devices.length === 0">
               <td
-                colspan="7"
+                colspan="8"
                 class="text-center text-medium-emphasis py-6"
               >
                 {{ t('platform.easytier.devices.empty') }}
@@ -532,6 +447,9 @@
                 >
                   {{ device.online ? t('platform.easytier.devices.online') : t('platform.easytier.devices.offline') }}
                 </v-chip>
+              </td>
+              <td class="text-caption">
+                {{ trafficText(device) }}
               </td>
               <td class="text-caption">
                 {{ device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : '-' }}
@@ -578,6 +496,389 @@
     </v-card-text>
   </v-card>
 
+  <v-card :loading="statsLoading">
+    <v-card-title>
+      <div class="card-header">
+        <div>{{ t('platform.easytier.stats.title') }}</div>
+        <div>
+          <v-btn
+            variant="tonal"
+            prepend-icon="ri-refresh-line"
+            :loading="statsLoading"
+            @click="loadStats"
+          >
+            {{ t('platform.easytier.stats.refresh') }}
+          </v-btn>
+        </div>
+      </div>
+    </v-card-title>
+    <v-card-text>
+      <div class="text-caption text-medium-emphasis mb-3">
+        {{ t('platform.easytier.stats.hint') }}
+      </div>
+      <v-alert
+        v-if="!stats.running"
+        color="secondary"
+        density="compact"
+        variant="tonal"
+        :text="t('platform.easytier.stats.notRunning')"
+      />
+      <v-sheet
+        v-else
+        rounded
+        border
+      >
+        <v-table>
+          <thead>
+            <tr>
+              <th class="text-left">
+                {{ t('platform.easytier.stats.rule') }}
+              </th>
+              <th class="text-left">
+                {{ t('platform.easytier.stats.protocol') }}
+              </th>
+              <th class="text-left">
+                {{ t('platform.easytier.stats.ports') }}
+              </th>
+              <th class="text-left">
+                {{ t('platform.easytier.stats.action') }}
+              </th>
+              <th class="text-right">
+                {{ t('platform.easytier.stats.packets') }}
+              </th>
+              <th class="text-right">
+                {{ t('platform.easytier.stats.bytes') }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="statsRules.length === 0">
+              <td
+                colspan="6"
+                class="text-center text-medium-emphasis py-6"
+              >
+                {{ t('platform.easytier.stats.empty') }}
+              </td>
+            </tr>
+            <tr
+              v-for="rule in statsRules"
+              :key="rule.name + rule.priority"
+            >
+              <td class="text-caption font-weight-medium">
+                {{ rule.name }}
+              </td>
+              <td>{{ rule.protocol || '-' }}</td>
+              <td class="text-caption">
+                {{ rule.ports && rule.ports.length ? rule.ports.join(', ') : '-' }}
+              </td>
+              <td>
+                <v-chip
+                  size="small"
+                  label
+                  variant="tonal"
+                  :color="rule.action === 'Drop' ? 'error' : 'success'"
+                >
+                  {{ rule.action === 'Drop' ? t('platform.easytier.stats.drop') : t('platform.easytier.stats.allow') }}
+                </v-chip>
+              </td>
+              <td class="text-right">
+                {{ rule.packets ?? 0 }}
+              </td>
+              <td class="text-right">
+                {{ formatBytes(rule.bytes) }}
+              </td>
+            </tr>
+          </tbody>
+        </v-table>
+      </v-sheet>
+    </v-card-text>
+  </v-card>
+
+  <v-dialog
+    v-model="settingsDialog"
+    max-width="720"
+  >
+    <v-card>
+      <v-card-title>{{ t('platform.easytier.settings.title') }}</v-card-title>
+      <v-divider />
+      <v-card-text>
+        <v-alert
+          color="primary"
+          density="compact"
+          variant="tonal"
+          class="mb-4"
+          :text="t('platform.easytier.settings.portsToGroups')"
+        />
+        <v-row>
+          <v-col
+            cols="12"
+            md="4"
+          >
+            <v-switch
+              v-model="form.enabled"
+              :label="t('platform.easytier.settings.enabled')"
+              color="primary"
+              density="comfortable"
+              hide-details
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            md="4"
+          >
+            <v-switch
+              :model-value="true"
+              disabled
+              :label="t('platform.easytier.settings.noTun')"
+              color="primary"
+              density="comfortable"
+              hide-details
+              :hint="t('platform.easytier.settings.noTunTip')"
+              persistent-hint
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            md="4"
+          >
+            <v-text-field
+              :model-value="settings ? settings.mgmtPort : ''"
+              disabled
+              :label="t('platform.easytier.settings.mgmtPort')"
+              density="comfortable"
+              hide-details
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            sm="6"
+            md="4"
+          >
+            <v-number-input
+              v-model="form.listenPort"
+              :label="t('platform.easytier.settings.listenPort')"
+              :hint="settings ? t('platform.easytier.settings.listenPortHint', { port: settings.listenPortEnvDefault }) : ''"
+              persistent-hint
+              :min="1"
+              :max="65535"
+              density="comfortable"
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            sm="6"
+            md="4"
+          >
+            <v-text-field
+              v-model="form.virtualIP"
+              :label="t('platform.easytier.settings.virtualIP')"
+              :hint="settings ? `${t('platform.easytier.settings.virtualSubnet')}: ${settings.virtualSubnet}` : ''"
+              persistent-hint
+              density="comfortable"
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            sm="6"
+            md="4"
+          >
+            <v-text-field
+              v-model="form.networkName"
+              :label="t('platform.easytier.settings.networkName')"
+              density="comfortable"
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            sm="6"
+            md="4"
+          >
+            <v-text-field
+              v-model="newSecret"
+              type="password"
+              autocomplete="new-password"
+              :label="t('platform.easytier.settings.networkSecret')"
+              :hint="settings && settings.hasSecret ? t('platform.easytier.settings.networkSecretHint') : t('platform.easytier.settings.networkSecretUnset')"
+              persistent-hint
+              density="comfortable"
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            sm="6"
+            md="4"
+          >
+            <v-text-field
+              v-model="form.corePath"
+              :label="t('platform.easytier.settings.corePath')"
+              :hint="settings ? settings.corePathResolved : ''"
+              persistent-hint
+              density="comfortable"
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            sm="6"
+            md="4"
+          >
+            <v-text-field
+              v-model="form.rpcPortal"
+              :label="t('platform.easytier.settings.rpcPortal')"
+              :hint="t('platform.easytier.settings.rpcPortalHint')"
+              persistent-hint
+              density="comfortable"
+            />
+          </v-col>
+        </v-row>
+      </v-card-text>
+      <v-divider />
+      <v-card-actions>
+        <v-spacer />
+        <v-btn
+          variant="text"
+          @click="settingsDialog = false"
+        >
+          {{ t('common.cancel') }}
+        </v-btn>
+        <v-btn
+          color="primary"
+          :loading="settingsSaving"
+          @click="saveSettings"
+        >
+          {{ t('platform.easytier.settings.save') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <v-dialog
+    v-model="groupDialog"
+    max-width="640"
+  >
+    <v-card>
+      <v-card-title>
+        {{ groupForm.original ? t('platform.easytier.groups.edit') : t('platform.easytier.groups.new') }}
+      </v-card-title>
+      <v-divider />
+      <v-card-text>
+        <v-row>
+          <v-col cols="12">
+            <v-text-field
+              v-model="groupForm.name"
+              :label="t('platform.easytier.groups.name')"
+              :hint="t('platform.easytier.groups.nameHint')"
+              :disabled="groupForm.builtin"
+              persistent-hint
+              density="comfortable"
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            md="6"
+          >
+            <v-text-field
+              v-model="groupForm.tcpPorts"
+              :label="t('platform.easytier.groups.tcpPorts')"
+              :hint="t('platform.easytier.settings.portsHint')"
+              persistent-hint
+              density="comfortable"
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            md="6"
+          >
+            <v-text-field
+              v-model="groupForm.udpPorts"
+              :label="t('platform.easytier.groups.udpPorts')"
+              :hint="t('platform.easytier.settings.portsHint')"
+              persistent-hint
+              density="comfortable"
+            />
+          </v-col>
+          <v-col
+            v-if="groupForm.original"
+            cols="12"
+          >
+            <div class="text-caption text-medium-emphasis mb-1">
+              {{ t('platform.easytier.groups.members') }}
+            </div>
+            <div v-if="groupForm.members.length">
+              <v-chip
+                v-for="member in groupForm.members"
+                :key="member"
+                size="small"
+                label
+                variant="tonal"
+                class="mr-1 mb-1"
+              >
+                {{ member }}
+              </v-chip>
+            </div>
+            <div
+              v-else
+              class="text-caption text-medium-emphasis"
+            >
+              {{ t('platform.easytier.groups.noMembers') }}
+            </div>
+            <div
+              v-if="groupForm.builtin"
+              class="text-caption text-medium-emphasis mt-1"
+            >
+              {{ t('platform.easytier.groups.builtinTip') }}
+            </div>
+          </v-col>
+        </v-row>
+      </v-card-text>
+      <v-divider />
+      <v-card-actions>
+        <v-spacer />
+        <v-btn
+          variant="text"
+          @click="groupDialog = false"
+        >
+          {{ t('common.cancel') }}
+        </v-btn>
+        <v-btn
+          color="primary"
+          :loading="groupSaving"
+          @click="saveGroup"
+        >
+          {{ t('platform.easytier.settings.save') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <v-dialog
+    v-model="deleteGroupDialog"
+    max-width="420"
+  >
+    <v-card>
+      <v-card-title>{{ t('platform.easytier.groups.delete') }}</v-card-title>
+      <v-card-text>
+        {{ t('platform.easytier.groups.confirmDelete', { name: pendingGroup?.name || '' }) }}
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer />
+        <v-btn
+          variant="text"
+          @click="deleteGroupDialog = false"
+        >
+          {{ t('common.cancel') }}
+        </v-btn>
+        <v-btn
+          color="error"
+          variant="tonal"
+          :loading="groupDeleting"
+          @click="confirmDeleteGroup"
+        >
+          {{ t('platform.easytier.groups.delete') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
   <v-dialog
     v-model="clientConfigDialog"
     max-width="640"
@@ -609,27 +910,6 @@
           @click="copyClientConfig"
         >
           {{ t('platform.easytier.clientConfig.copy') }}
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
-
-  <v-dialog
-    v-model="aclStatsDialog"
-    max-width="860"
-  >
-    <v-card>
-      <v-card-title>{{ t('platform.easytier.acl.statsTitle') }}</v-card-title>
-      <v-card-text>
-        <pre class="text-caption acl-stats">{{ aclStatsText }}</pre>
-      </v-card-text>
-      <v-card-actions>
-        <v-spacer />
-        <v-btn
-          variant="text"
-          @click="aclStatsDialog = false"
-        >
-          {{ t('common.close') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -670,19 +950,29 @@ import easytierApi from "@/api/easytier.js"
 import { showSnackbar } from "@/utils/snackbar.js"
 import { useI18n } from "vue-i18n"
 
-
 const { t } = useI18n()
 
 const settings = ref(null)
 const status = ref({})
 const devices = ref([])
+const groups = ref([])
 const unregisteredPeers = ref([])
 const newDevice = reactive({ name: '', virtualIP: '', remark: '', group: 'default' })
 
-const groupItems = [
-  { title: t('platform.easytier.devices.groupDefault'), value: 'default' },
-  { title: t('platform.easytier.devices.groupAdmin'), value: 'admin' },
-]
+const groupChipLabel = group => {
+  if (!group.builtin) {
+    return t('platform.easytier.groups.custom')
+  }
+
+  return group.name === 'admin' ? t('platform.easytier.groups.builtinAdmin') : t('platform.easytier.groups.builtinDefault')
+}
+
+const groupItems = computed(() =>
+  groups.value.map(group => ({
+    title: group.builtin ? `${group.name} · ${groupChipLabel(group)}` : group.name,
+    value: group.name,
+  })),
+)
 
 const newSecret = ref('')
 
@@ -690,6 +980,7 @@ const statusLoading = ref(false)
 const settingsLoading = ref(false)
 const settingsSaving = ref(false)
 const devicesLoading = ref(false)
+const groupsLoading = ref(false)
 const deviceCreating = ref(false)
 const deviceDeleting = ref(false)
 const actionLoading = ref(false)
@@ -699,20 +990,34 @@ const form = reactive({
   listenPort: 11010,
   virtualIP: '',
   networkName: 'easylan',
-  tcpPorts: '',
-  udpPorts: '',
-  adminTcpPorts: '',
-  adminUdpPorts: '',
   corePath: '',
   rpcPortal: '127.0.0.1:15888',
 })
 
+const settingsDialog = ref(false)
 const clientConfigDialog = ref(false)
 const clientConfigText = ref('')
-const aclStatsDialog = ref(false)
-const aclStatsText = ref('')
 const deleteDialog = ref(false)
 const pendingDelete = ref(null)
+
+const groupDialog = ref(false)
+const groupSaving = ref(false)
+const deleteGroupDialog = ref(false)
+const groupDeleting = ref(false)
+const pendingGroup = ref(null)
+
+const groupForm = reactive({
+  original: '',
+  name: '',
+  tcpPorts: '',
+  udpPorts: '',
+  builtin: false,
+  members: [],
+})
+
+const stats = ref({ running: false, rules: [] })
+const statsLoading = ref(false)
+const statsRules = computed(() => stats.value.rules || [])
 
 const loadSettings = async () => {
   settingsLoading.value = true
@@ -725,10 +1030,6 @@ const loadSettings = async () => {
     form.listenPort = response.data.listenPort
     form.virtualIP = response.data.virtualIP
     form.networkName = response.data.networkName
-    form.tcpPorts = response.data.tcpPorts
-    form.udpPorts = response.data.udpPorts
-    form.adminTcpPorts = response.data.adminTcpPorts || response.data.tcpPorts
-    form.adminUdpPorts = response.data.adminUdpPorts || response.data.udpPorts
     form.corePath = response.data.corePath || ''
     form.rpcPortal = response.data.rpcPortal
     newSecret.value = ''
@@ -762,8 +1063,34 @@ const loadDevices = async () => {
   }
 }
 
+const loadGroups = async () => {
+  groupsLoading.value = true
+
+  try {
+    const response = await easytierApi.groups.get()
+
+    groups.value = response.data || []
+  } finally {
+    groupsLoading.value = false
+  }
+}
+
+const loadStats = async () => {
+  statsLoading.value = true
+
+  try {
+    const response = await easytierApi.aclStats.get()
+
+    stats.value = response.data || { running: false, rules: [] }
+  } catch {
+    stats.value = { running: false, rules: [] }
+  } finally {
+    statsLoading.value = false
+  }
+}
+
 const refreshAll = async () => {
-  await Promise.all([loadSettings(), loadStatus(), loadDevices()])
+  await Promise.all([loadSettings(), loadStatus(), loadDevices(), loadGroups(), loadStats()])
 }
 
 const handleAction = async action => {
@@ -774,7 +1101,7 @@ const handleAction = async action => {
 
     showSnackbar(response.message)
     status.value = response.data
-    await loadDevices()
+    await Promise.all([loadDevices(), loadStats()])
   } finally {
     actionLoading.value = false
   }
@@ -789,10 +1116,6 @@ const saveSettings = async () => {
       listenPort: form.listenPort,
       virtualIP: form.virtualIP,
       networkName: form.networkName,
-      tcpPorts: form.tcpPorts,
-      udpPorts: form.udpPorts,
-      adminTcpPorts: form.adminTcpPorts,
-      adminUdpPorts: form.adminUdpPorts,
       corePath: form.corePath,
       rpcPortal: form.rpcPortal,
     }
@@ -804,9 +1127,83 @@ const saveSettings = async () => {
     const response = await easytierApi.settings.post(payload)
 
     showSnackbar(response.message)
+    settingsDialog.value = false
     await refreshAll()
   } finally {
     settingsSaving.value = false
+  }
+}
+
+const openNewGroup = () => {
+  groupForm.original = ''
+  groupForm.name = ''
+  groupForm.tcpPorts = ''
+  groupForm.udpPorts = ''
+  groupForm.builtin = false
+  groupForm.members = []
+  groupDialog.value = true
+}
+
+const openEditGroup = group => {
+  groupForm.original = group.name
+  groupForm.name = group.name
+  groupForm.tcpPorts = group.tcpPorts || ''
+  groupForm.udpPorts = group.udpPorts || ''
+  groupForm.builtin = !!group.builtin
+  groupForm.members = group.members || []
+  groupDialog.value = true
+}
+
+const saveGroup = async () => {
+  groupSaving.value = true
+
+  try {
+    let response
+
+    if (groupForm.original) {
+      response = await easytierApi.groupUpdate.post({
+        name: groupForm.original,
+        newName: groupForm.name.trim() !== groupForm.original ? groupForm.name.trim() : '',
+        tcpPorts: groupForm.tcpPorts.trim(),
+        udpPorts: groupForm.udpPorts.trim(),
+      })
+    } else {
+      response = await easytierApi.groups.post({
+        name: groupForm.name.trim(),
+        tcpPorts: groupForm.tcpPorts.trim(),
+        udpPorts: groupForm.udpPorts.trim(),
+      })
+    }
+
+    showSnackbar(response.message)
+    groupDialog.value = false
+    await Promise.all([loadGroups(), loadDevices()])
+  } finally {
+    groupSaving.value = false
+  }
+}
+
+const askDeleteGroup = group => {
+  pendingGroup.value = group
+  deleteGroupDialog.value = true
+}
+
+const confirmDeleteGroup = async () => {
+  if (!pendingGroup.value) {
+    return
+  }
+
+  groupDeleting.value = true
+
+  try {
+    const response = await easytierApi.groupDelete.post({ name: pendingGroup.value.name })
+
+    showSnackbar(response.message)
+    deleteGroupDialog.value = false
+    pendingGroup.value = null
+    await Promise.all([loadGroups(), loadDevices()])
+  } finally {
+    groupDeleting.value = false
   }
 }
 
@@ -826,7 +1223,7 @@ const createDevice = async () => {
     newDevice.virtualIP = ''
     newDevice.remark = ''
     newDevice.group = 'default'
-    await Promise.all([loadDevices(), loadSettings()])
+    await Promise.all([loadDevices(), loadSettings(), loadGroups()])
   } finally {
     deviceCreating.value = false
   }
@@ -849,16 +1246,41 @@ const changeGroup = async (device, group) => {
 
     showSnackbar(response.message)
     device.group = group
+    await loadGroups()
   } catch {
     await loadDevices()
   }
+}
+
+const trafficText = device => {
+  if (!device.online || !device.rxBytes) {
+    return '-'
+  }
+
+  const lat = device.latMs && device.latMs !== '-' ? ` · ${device.latMs} ms` : ''
+
+  return `${device.rxBytes} ↓ · ${device.txBytes || '-'} ↑${lat}`
+}
+
+const formatBytes = bytes => {
+  const n = Number(bytes) || 0
+
+  if (n < 1024) {
+    return `${n} B`
+  }
+
+  if (n < 1024 * 1024) {
+    return `${(n / 1024).toFixed(1)} KB`
+  }
+
+  return `${(n / (1024 * 1024)).toFixed(2)} MB`
 }
 
 const transferAdmin = async device => {
   const response = await easytierApi.deviceAdmin.post({ id: device.id })
 
   showSnackbar(response.message)
-  await Promise.all([loadDevices(), loadSettings()])
+  await Promise.all([loadDevices(), loadSettings(), loadGroups()])
 }
 
 const askDelete = device => {
@@ -879,7 +1301,7 @@ const confirmDelete = async () => {
     showSnackbar(response.message)
     deleteDialog.value = false
     pendingDelete.value = null
-    await loadDevices()
+    await Promise.all([loadDevices(), loadGroups()])
   } finally {
     deviceDeleting.value = false
   }
@@ -905,21 +1327,8 @@ const applyACL = async () => {
   const response = await easytierApi.aclApply.post()
 
   showSnackbar(response.message)
-}
-
-const showACLStats = async () => {
-  const response = await easytierApi.aclStats.get()
-
-  aclStatsText.value = JSON.stringify(response.data, null, 2)
-  aclStatsDialog.value = true
+  await loadStats()
 }
 
 onMounted(refreshAll)
 </script>
-
-<style scoped>
-.acl-stats {
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-</style>

@@ -80,6 +80,27 @@ export default {
       return await http.post(this.url, data)
     },
   },
+  groups: {
+    url: `/easytier/groups`,
+    get: async function (data) {
+      return await http.get(this.url, data)
+    },
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
+  groupUpdate: {
+    url: `/easytier/groups/update`,
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
+  groupDelete: {
+    url: `/easytier/groups/delete`,
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
   clientConfig: {
     url: `/easytier/client_config`,
     get: async function (data) {
