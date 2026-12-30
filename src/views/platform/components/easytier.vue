@@ -197,16 +197,22 @@
               :key="group.id"
             >
               <td>
-                <span class="font-weight-medium">{{ group.name }}</span>
+                <span class="font-weight-medium">{{ group.remark || group.name }}</span>
                 <v-chip
                   class="ml-2"
                   size="x-small"
                   label
                   variant="tonal"
-                  :color="group.builtin ? 'primary' : 'secondary'"
+                  :color="group.builtin ? 'primary' : group.roomID ? 'warning' : 'secondary'"
                 >
                   {{ groupChipLabel(group) }}
                 </v-chip>
+                <div
+                  v-if="group.remark && group.remark !== group.name"
+                  class="text-caption text-medium-emphasis"
+                >
+                  {{ group.name }}
+                </div>
               </td>
               <td>
                 {{ group.memberCount }}
@@ -244,7 +250,7 @@
                   {{ t('platform.easytier.groups.edit') }}
                 </v-btn>
                 <v-btn
-                  v-if="!group.builtin"
+                  v-if="!group.builtin && !group.roomID"
                   size="small"
                   variant="text"
                   color="error"
@@ -761,13 +767,28 @@
       </v-card-title>
       <v-divider />
       <v-card-text>
+        <v-alert
+          color="primary"
+          density="compact"
+          variant="tonal"
+          class="mb-4"
+          :text="t('platform.easytier.groups.reservedTip', { mgmt: settings?.mgmtPort ?? '-', rpc: rpcPort, listen: form.listenPort })"
+        />
+        <v-alert
+          v-if="groupForm.roomID"
+          color="warning"
+          density="compact"
+          variant="tonal"
+          class="mb-4"
+          :text="t('platform.easytier.groups.roomManagedTip')"
+        />
         <v-row>
           <v-col cols="12">
             <v-text-field
               v-model="groupForm.name"
               :label="t('platform.easytier.groups.name')"
               :hint="t('platform.easytier.groups.nameHint')"
-              :disabled="groupForm.builtin"
+              :disabled="groupForm.builtin || !!groupForm.roomID"
               persistent-hint
               density="comfortable"
             />
@@ -960,6 +981,10 @@ const unregisteredPeers = ref([])
 const newDevice = reactive({ name: '', virtualIP: '', remark: '', group: 'default' })
 
 const groupChipLabel = group => {
+  if (group.roomID) {
+    return t('platform.easytier.groups.roomGroup')
+  }
+
   if (!group.builtin) {
     return t('platform.easytier.groups.custom')
   }
@@ -969,10 +994,16 @@ const groupChipLabel = group => {
 
 const groupItems = computed(() =>
   groups.value.map(group => ({
-    title: group.builtin ? `${group.name} · ${groupChipLabel(group)}` : group.name,
+    title: group.remark || group.name,
     value: group.name,
   })),
 )
+
+const rpcPort = computed(() => {
+  const portal = settings.value?.rpcPortal || ''
+
+  return portal.split(':').pop() || '-'
+})
 
 const newSecret = ref('')
 
@@ -1012,6 +1043,7 @@ const groupForm = reactive({
   tcpPorts: '',
   udpPorts: '',
   builtin: false,
+  roomID: 0,
   members: [],
 })
 
@@ -1140,6 +1172,7 @@ const openNewGroup = () => {
   groupForm.tcpPorts = ''
   groupForm.udpPorts = ''
   groupForm.builtin = false
+  groupForm.roomID = 0
   groupForm.members = []
   groupDialog.value = true
 }
@@ -1150,6 +1183,7 @@ const openEditGroup = group => {
   groupForm.tcpPorts = group.tcpPorts || ''
   groupForm.udpPorts = group.udpPorts || ''
   groupForm.builtin = !!group.builtin
+  groupForm.roomID = group.roomID || 0
   groupForm.members = group.members || []
   groupDialog.value = true
 }
