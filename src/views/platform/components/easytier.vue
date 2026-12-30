@@ -916,14 +916,41 @@
         <div class="text-caption text-medium-emphasis">
           {{ t('platform.easytier.clientConfig.tip') }}
         </div>
+        <v-text-field
+          :model-value="subscribeUrl"
+          :label="t('platform.easytier.clientConfig.subTitle')"
+          readonly
+          variant="outlined"
+          density="compact"
+          class="mt-4"
+          hide-details
+        />
+        <div class="text-caption text-medium-emphasis mt-1">
+          {{ t('platform.easytier.clientConfig.subTip') }}
+        </div>
       </v-card-text>
       <v-card-actions>
+        <v-btn
+          variant="text"
+          color="warning"
+          :loading="subscribeRotating"
+          @click="rotateSubscribeLink"
+        >
+          {{ t('platform.easytier.clientConfig.subRotate') }}
+        </v-btn>
         <v-spacer />
         <v-btn
           variant="text"
           @click="clientConfigDialog = false"
         >
           {{ t('common.close') }}
+        </v-btn>
+        <v-btn
+          color="success"
+          variant="tonal"
+          @click="copySubscribeLink"
+        >
+          {{ t('platform.easytier.clientConfig.subCopy') }}
         </v-btn>
         <v-btn
           color="primary"
@@ -1341,11 +1368,50 @@ const confirmDelete = async () => {
   }
 }
 
+const subscribeUrl = ref('')
+const subscribeDeviceID = ref(0)
+const subscribeRotating = ref(false)
+
+const loadSubscribeLink = async (deviceId, reset) => {
+  const response = await easytierApi.subscribe.post({ deviceId, reset: !!reset })
+  if (response.code === 200 && response.data) {
+    subscribeUrl.value = `${location.origin}${response.data.path}`
+
+    return true
+  }
+  showSnackbar(response.message, 'error')
+
+  return false
+}
+
 const showClientConfig = async device => {
   const response = await easytierApi.clientConfig.get({ deviceId: device.id })
 
   clientConfigText.value = JSON.stringify(response.data, null, 2)
+  subscribeDeviceID.value = device.id
+  subscribeUrl.value = ''
   clientConfigDialog.value = true
+  await loadSubscribeLink(device.id, false)
+}
+
+const copySubscribeLink = async () => {
+  try {
+    await navigator.clipboard.writeText(subscribeUrl.value)
+    showSnackbar(t('platform.easytier.clientConfig.subCopied'))
+  } catch {
+    showSnackbar(t('platform.easytier.clientConfig.copyFailed'), 'error')
+  }
+}
+
+const rotateSubscribeLink = async () => {
+  subscribeRotating.value = true
+  try {
+    if (await loadSubscribeLink(subscribeDeviceID.value, true)) {
+      showSnackbar(t('platform.easytier.clientConfig.subRotated'))
+    }
+  } finally {
+    subscribeRotating.value = false
+  }
 }
 
 const copyClientConfig = async () => {
