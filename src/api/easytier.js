@@ -115,4 +115,11 @@ export default {
       return await http.post(this.url, data)
     },
   },
+  // 生成/轮换网络组订阅令牌（组订阅：组内成员一行一条服务器）
+  groupSubscribe: {
+    url: `/easytier/groups/subscribe`,
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
 }

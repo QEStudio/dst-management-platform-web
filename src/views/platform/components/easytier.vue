@@ -245,6 +245,14 @@
                 <v-btn
                   size="small"
                   variant="text"
+                  color="primary"
+                  @click="openGroupSubscribe(group)"
+                >
+                  {{ t('platform.easytier.groups.subscribe') }}
+                </v-btn>
+                <v-btn
+                  size="small"
+                  variant="text"
                   @click="openEditGroup(group)"
                 >
                   {{ t('platform.easytier.groups.edit') }}
@@ -735,6 +743,37 @@
               density="comfortable"
             />
           </v-col>
+          <v-col
+            cols="12"
+            sm="6"
+            md="4"
+          >
+            <v-switch
+              v-model="form.wgEnabled"
+              :label="t('platform.easytier.settings.wgEnabled')"
+              :hint="t('platform.easytier.settings.wgTip')"
+              persistent-hint
+              density="comfortable"
+              hide-details="auto"
+              color="primary"
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            sm="6"
+            md="4"
+          >
+            <v-number-input
+              v-model="form.wgPort"
+              :label="t('platform.easytier.settings.wgPort')"
+              :hint="t('platform.easytier.settings.wgPortHint', { port: settings?.effectiveWgPort || form.listenPort + 1 })"
+              persistent-hint
+              :min="0"
+              :max="65535"
+              density="comfortable"
+              :disabled="!form.wgEnabled"
+            />
+          </v-col>
         </v-row>
       </v-card-text>
       <v-divider />
@@ -928,6 +967,41 @@
         <div class="text-caption text-medium-emphasis mt-1">
           {{ t('platform.easytier.clientConfig.subTip') }}
         </div>
+        <v-text-field
+          :model-value="easytierSubscribeUrl"
+          :label="t('platform.easytier.clientConfig.subEtTitle')"
+          readonly
+          variant="outlined"
+          density="compact"
+          class="mt-4"
+          hide-details
+        />
+        <div class="text-caption text-medium-emphasis mt-1">
+          {{ t('platform.easytier.clientConfig.subEtTip') }}
+        </div>
+        <template v-if="settings?.wgEnabled">
+          <v-text-field
+            :model-value="v2raySubscribeUrl"
+            :label="t('platform.easytier.clientConfig.subV2rayTitle')"
+            readonly
+            variant="outlined"
+            density="compact"
+            class="mt-4"
+            hide-details
+          />
+          <div class="text-caption text-medium-emphasis mt-1">
+            {{ t('platform.easytier.clientConfig.subV2rayTip') }}
+          </div>
+          <v-text-field
+            :model-value="wgSubscribeUrl"
+            :label="t('platform.easytier.clientConfig.subWgTitle')"
+            readonly
+            variant="outlined"
+            density="compact"
+            class="mt-4"
+            hide-details
+          />
+        </template>
       </v-card-text>
       <v-card-actions>
         <v-btn
@@ -953,11 +1027,74 @@
           {{ t('platform.easytier.clientConfig.subCopy') }}
         </v-btn>
         <v-btn
+          color="success"
+          variant="tonal"
+          @click="copyEasytierSubscribeLink"
+        >
+          {{ t('platform.easytier.clientConfig.subEtCopy') }}
+        </v-btn>
+        <v-btn
           color="primary"
           variant="tonal"
           @click="copyClientConfig"
         >
           {{ t('platform.easytier.clientConfig.copy') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <v-dialog
+    v-model="groupSubscribeDialog"
+    max-width="640"
+  >
+    <v-card>
+      <v-card-title>{{ t('platform.easytier.groups.subscribeTitle') }}：{{ groupSubscribeGroup }}</v-card-title>
+      <v-card-text>
+        <v-text-field
+          :model-value="groupSubscribeUrl"
+          :label="t('platform.easytier.clientConfig.subEtTitle')"
+          readonly
+          variant="outlined"
+          density="compact"
+          hide-details
+        />
+        <div class="text-caption text-medium-emphasis mt-1">
+          {{ t('platform.easytier.groups.subscribeTip', { count: groupSubscribeCount }) }}
+        </div>
+        <v-text-field
+          v-if="settings?.wgEnabled"
+          :model-value="groupV2raySubscribeUrl"
+          :label="t('platform.easytier.clientConfig.subV2rayTitle')"
+          readonly
+          variant="outlined"
+          density="compact"
+          class="mt-4"
+          hide-details
+        />
+      </v-card-text>
+      <v-card-actions>
+        <v-btn
+          variant="text"
+          color="warning"
+          :loading="groupSubscribeRotating"
+          @click="rotateGroupSubscribeLink"
+        >
+          {{ t('platform.easytier.clientConfig.subRotate') }}
+        </v-btn>
+        <v-spacer />
+        <v-btn
+          variant="text"
+          @click="groupSubscribeDialog = false"
+        >
+          {{ t('common.close') }}
+        </v-btn>
+        <v-btn
+          color="success"
+          variant="tonal"
+          @click="copyGroupSubscribeLink"
+        >
+          {{ t('platform.easytier.clientConfig.subEtCopy') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -1050,6 +1187,8 @@ const form = reactive({
   networkName: 'easylan',
   corePath: '',
   rpcPortal: '127.0.0.1:15888',
+  wgEnabled: false,
+  wgPort: 0,
 })
 
 const settingsDialog = ref(false)
@@ -1091,6 +1230,8 @@ const loadSettings = async () => {
     form.networkName = response.data.networkName
     form.corePath = response.data.corePath || ''
     form.rpcPortal = response.data.rpcPortal
+    form.wgEnabled = !!response.data.wgEnabled
+    form.wgPort = response.data.wgPort || 0
     newSecret.value = ''
   } finally {
     settingsLoading.value = false
@@ -1177,6 +1318,8 @@ const saveSettings = async () => {
       networkName: form.networkName,
       corePath: form.corePath,
       rpcPortal: form.rpcPortal,
+      wgEnabled: form.wgEnabled,
+      wgPort: form.wgPort || 0,
     }
 
     if (newSecret.value.trim()) {
@@ -1369,6 +1512,11 @@ const confirmDelete = async () => {
 }
 
 const subscribeUrl = ref('')
+// 同一设备令牌的不同下发格式：默认 toml，?format=easytier 为 EasyTier 客户端订阅行，
+// ?format=v2ray / ?format=wg 为 WG 门户开启时的 v2rayN 订阅行 / 标准 .conf
+const easytierSubscribeUrl = computed(() => (subscribeUrl.value ? `${subscribeUrl.value}?format=easytier` : ''))
+const v2raySubscribeUrl = computed(() => (subscribeUrl.value ? `${subscribeUrl.value}?format=v2ray` : ''))
+const wgSubscribeUrl = computed(() => (subscribeUrl.value ? `${subscribeUrl.value}?format=wg` : ''))
 const subscribeDeviceID = ref(0)
 const subscribeRotating = ref(false)
 
@@ -1419,6 +1567,69 @@ const rotateSubscribeLink = async () => {
     }
   } finally {
     subscribeRotating.value = false
+  }
+}
+
+const copyEasytierSubscribeLink = async () => {
+  try {
+    await navigator.clipboard.writeText(easytierSubscribeUrl.value)
+    showSnackbar(t('platform.easytier.clientConfig.subCopied'))
+  } catch {
+    showSnackbar(t('platform.easytier.clientConfig.copyFailed'), 'error')
+  }
+}
+
+// 组订阅：组级令牌，一次拉取组内全部启用设备的服务器行（默认 easytier:// 行）
+const groupSubscribeDialog = ref(false)
+const groupSubscribeGroup = ref('')
+const groupSubscribeUrl = ref('')
+const groupSubscribeCount = ref(0)
+const groupSubscribeRotating = ref(false)
+const groupV2raySubscribeUrl = computed(() => (groupSubscribeUrl.value ? `${groupSubscribeUrl.value}?format=v2ray` : ''))
+
+const buildSubscribeFullUrl = (path, listenPort) => {
+  if (listenPort) {
+    const host = location.hostname.includes(':') ? `[${location.hostname}]` : location.hostname
+    return `http://${host}:${listenPort}${path}`
+  }
+  return `${location.origin}${path}`
+}
+
+const loadGroupSubscribeLink = async (groupName, reset) => {
+  const response = await easytierApi.groupSubscribe.post({ group: groupName, reset: !!reset })
+  if (response.code === 200 && response.data) {
+    groupSubscribeUrl.value = buildSubscribeFullUrl(response.data.path, response.data.listenPort)
+    groupSubscribeCount.value = response.data.deviceCount || 0
+    return true
+  }
+  return false
+}
+
+const openGroupSubscribe = async group => {
+  groupSubscribeGroup.value = group.name
+  groupSubscribeUrl.value = ''
+  groupSubscribeCount.value = 0
+  groupSubscribeDialog.value = true
+  await loadGroupSubscribeLink(group.name, false)
+}
+
+const rotateGroupSubscribeLink = async () => {
+  groupSubscribeRotating.value = true
+  try {
+    if (await loadGroupSubscribeLink(groupSubscribeGroup.value, true)) {
+      showSnackbar(t('platform.easytier.clientConfig.subRotated'))
+    }
+  } finally {
+    groupSubscribeRotating.value = false
+  }
+}
+
+const copyGroupSubscribeLink = async () => {
+  try {
+    await navigator.clipboard.writeText(groupSubscribeUrl.value)
+    showSnackbar(t('platform.easytier.groups.subscribeCopied'))
+  } catch {
+    showSnackbar(t('platform.easytier.clientConfig.copyFailed'), 'error')
   }
 }
 
