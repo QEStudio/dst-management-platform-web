@@ -488,6 +488,13 @@
                 <v-btn
                   size="small"
                   variant="text"
+                  @click="askRotateSecret(device)"
+                >
+                  {{ t('platform.easytier.devices.rotateSecret') }}
+                </v-btn>
+                <v-btn
+                  size="small"
+                  variant="text"
                   :disabled="device.isAdmin"
                   @click="transferAdmin(device)"
                 >
@@ -1128,6 +1135,35 @@
       </v-card-actions>
     </v-card>
   </v-dialog>
+
+  <v-dialog
+    v-model="rotateSecretDialog"
+    max-width="420"
+  >
+    <v-card>
+      <v-card-title>{{ t('platform.easytier.devices.rotateSecret') }}</v-card-title>
+      <v-card-text>
+        {{ t('platform.easytier.devices.confirmRotateSecret', { name: pendingRotate?.name || '' }) }}
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer />
+        <v-btn
+          variant="text"
+          @click="rotateSecretDialog = false"
+        >
+          {{ t('common.cancel') }}
+        </v-btn>
+        <v-btn
+          color="primary"
+          variant="tonal"
+          :loading="secretRotating"
+          @click="confirmRotateSecret"
+        >
+          {{ t('platform.easytier.devices.rotateSecret') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script setup>
@@ -1490,6 +1526,34 @@ const transferAdmin = async device => {
 const askDelete = device => {
   pendingDelete.value = device
   deleteDialog.value = true
+}
+
+const rotateSecretDialog = ref(false)
+const pendingRotate = ref(null)
+const secretRotating = ref(false)
+
+const askRotateSecret = device => {
+  pendingRotate.value = device
+  rotateSecretDialog.value = true
+}
+
+const confirmRotateSecret = async () => {
+  if (!pendingRotate.value) {
+    return
+  }
+
+  secretRotating.value = true
+
+  try {
+    const response = await easytierApi.deviceUpdate.post({ id: pendingRotate.value.id, rotateSecret: true })
+
+    showSnackbar(response.message)
+    rotateSecretDialog.value = false
+    pendingRotate.value = null
+    await loadDevices()
+  } finally {
+    secretRotating.value = false
+  }
 }
 
 const confirmDelete = async () => {

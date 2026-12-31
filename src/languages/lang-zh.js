@@ -1482,6 +1482,8 @@ export default {
         actions: '操作',
         clientConfig: '连接参数',
         transferAdmin: '设为管理员',
+        rotateSecret: '换密钥',
+        confirmRotateSecret: '确定为设备「{name}」轮换接入密钥吗？旧客户端配置将立即连不上（握手被拒），需要重新下发订阅/配置；其他设备不受影响。',
         delete: '删除',
         confirmDelete: '确定删除设备「{name}」的登记吗？它将不再被当作受信设备（已连入的会话按通用规则处理，建议先禁用再删除）。',
         empty: '暂无登记设备，先登记第一台（将成为管理员设备）',

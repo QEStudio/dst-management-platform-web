@@ -1482,6 +1482,8 @@ export default {
         actions: 'Actions',
         clientConfig: 'Connection parameters',
         transferAdmin: 'Make admin',
+        rotateSecret: 'Rotate secret',
+        confirmRotateSecret: 'Rotate the access secret for device "{name}"? The existing client config will be rejected immediately and must be redistributed; other devices are unaffected.',
         delete: 'Delete',
         confirmDelete: 'Delete the registration of device "{name}"? It will no longer be trusted (existing sessions fall back to the generic rules; disabling first is recommended).',
         empty: 'No devices registered yet; register the first one (it becomes the admin device)',
