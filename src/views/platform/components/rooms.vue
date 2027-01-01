@@ -351,6 +351,25 @@
               </v-chip>
             </v-col>
           </v-row>
+          <v-row>
+            <v-col>
+              <div class="text-caption mb-2">
+                {{ t('platform.rooms.dialog.easytier.roomSubTitle', { id: detailForm.id }) }}
+              </div>
+              <v-btn
+                size="small"
+                color="primary"
+                variant="tonal"
+                prepend-icon="ri-links-line"
+                @click="copyEtGroupSubscribeLink"
+              >
+                {{ t('platform.rooms.dialog.easytier.roomSubLink') }}
+              </v-btn>
+              <div class="text-caption text-medium-emphasis mt-2">
+                {{ t('platform.rooms.dialog.easytier.roomSubHint') }}
+              </div>
+            </v-col>
+          </v-row>
           <v-row class="d-flex align-center">
             <v-col
               cols="12"
@@ -667,6 +686,9 @@ uri = "udp://${host}:${cfg.listenPort}"
 
 [flags]
 bind_device = false
+
+[secure_mode]
+enabled = true
 `
 }
 
@@ -714,6 +736,30 @@ const copyEtSubscribeLink = async device => {
     url = `${url}?peer=${encodeURIComponent(peer)}`
   }
 
+  try {
+    await navigator.clipboard.writeText(url)
+    showSnackbar(t('platform.rooms.dialog.easytier.subCopied'))
+  } catch (_) {
+    showSnackbar(t('platform.rooms.dialog.easytier.subCopyFailed'), 'error')
+  }
+}
+
+// 房间订阅分组链接：一行拉取 room-<id> 组全部启用设备各自的订阅行（组令牌）
+const copyEtGroupSubscribeLink = async () => {
+  const response = await easytierApi.groupSubscribe.post({ group: `room-${detailForm.value.id}` })
+  if (response.code !== 200) {
+    showSnackbar(response.message, 'error')
+
+    return
+  }
+  const peer = (etPeerHost.value || '').trim()
+  const listenPort = response.data.listenPort || 0
+  let url = `${location.origin}${response.data.path}`
+  if (peer && listenPort) {
+    url = `http://${peer}:${listenPort}${response.data.path}`
+  } else if (peer) {
+    url = `${url}?peer=${encodeURIComponent(peer)}`
+  }
   try {
     await navigator.clipboard.writeText(url)
     showSnackbar(t('platform.rooms.dialog.easytier.subCopied'))

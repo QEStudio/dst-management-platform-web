@@ -1300,9 +1300,12 @@ export default {
           peerRequired: '请填写服务器公网 IP 或域名',
           created: '已登记设备并下载配置，虚拟 IP {ip}',
           subLink: '订阅链接',
+          roomSubTitle: '本房间订阅分组（room-{id}）',
+          roomSubLink: '复制房间订阅链接',
+          roomSubHint: '一次拉取本房间组全部启用设备各自的订阅行（每台设备独立密钥）；导入 easyE/v2rayE 订阅后选对应设备节点即可按虚拟 IP:世界端口直连本房间。',
           subCopied: '订阅链接已复制，发给玩家打开即可下载配置',
           subCopyFailed: '复制失败，请长按链接手动复制',
-          tip: '把下载的 client.toml 发给玩家：本机运行 easytier-core -c client.toml（需管理员权限开启 TUN）即可入网，再在游戏内直连上面的虚拟 IP:端口。该设备只能访问本房间组的端口，跨房间与管理口均不通。',
+          tip: '把下载的 client.toml 发给玩家：本机运行 easytier-core -c client.toml（需管理员权限开启 TUN）即可入网，再在游戏内直连上面的虚拟 IP:端口。该设备只能访问本房间组的端口，跨房间与管理口均不通。配置须为本 fork 生成（含 secure_mode 与设备独有密钥），用原版 easytier 核心按此配置将无法通过 Hub 的逐设备认证。',
         },
       },
       customDialog: {
