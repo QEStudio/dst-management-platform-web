@@ -424,6 +424,18 @@
           cols="12"
           md="2"
         >
+          <v-text-field
+            v-model="batchDevice.startIP"
+            :label="t('platform.easytier.devices.batchStartIP')"
+            :placeholder="t('platform.easytier.devices.virtualIPAuto')"
+            density="comfortable"
+            hide-details
+          />
+        </v-col>
+        <v-col
+          cols="12"
+          md="2"
+        >
           <v-select
             v-model="batchDevice.group"
             :items="groupItems"
@@ -1640,7 +1652,7 @@ const confirmDeleteGroup = async () => {
   }
 }
 
-const batchDevice = reactive({ prefix: 'player', count: 10, group: 'default' })
+const batchDevice = reactive({ prefix: 'player', count: 10, group: 'default', startIP: '' })
 const batchCreating = ref(false)
 
 const createDevicesBatch = async () => {
@@ -1651,6 +1663,7 @@ const createDevicesBatch = async () => {
       namePrefix: batchDevice.prefix.trim(),
       count: Number(batchDevice.count) || 0,
       group: batchDevice.group,
+      startIP: batchDevice.startIP.trim() || undefined,
     })
     showSnackbar(response.message)
     await Promise.all([loadDevices(), loadSettings(), loadGroups()])
