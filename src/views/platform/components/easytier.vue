@@ -773,6 +773,20 @@
             sm="6"
             md="4"
           >
+            <v-select
+              v-model="form.virtualPrefixLen"
+              :items="prefixLenItems"
+              :label="t('platform.easytier.settings.virtualPrefixLen')"
+              :hint="settings ? `${t('platform.easytier.settings.virtualCapacity')}: ${settings.virtualCapacity || '-'} · ${t('platform.easytier.settings.virtualPrefixHint')}` : ''"
+              persistent-hint
+              density="comfortable"
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            sm="6"
+            md="4"
+          >
             <v-text-field
               v-model="form.networkName"
               :label="t('platform.easytier.settings.networkName')"
@@ -1374,12 +1388,20 @@ const form = reactive({
   enabled: true,
   listenPort: 11010,
   virtualIP: '',
+  virtualPrefixLen: 24,
   networkName: 'easylan',
   corePath: '',
   rpcPortal: '127.0.0.1:15888',
   wgEnabled: false,
   wgPort: 0,
 })
+
+// 虚拟网段大小档位：前缀越小地址越多（/24 约 253 台、/20 约 4093 台、/16 约 6.5 万台）
+const prefixLenItems = computed(() => [
+  { title: t('platform.easytier.settings.prefix24'), value: 24 },
+  { title: t('platform.easytier.settings.prefix20'), value: 20 },
+  { title: t('platform.easytier.settings.prefix16'), value: 16 },
+])
 
 const docsDialog = ref(false)
 const docSections = computed(() => [
@@ -1428,6 +1450,7 @@ const loadSettings = async () => {
     form.enabled = response.data.enabled
     form.listenPort = response.data.listenPort
     form.virtualIP = response.data.virtualIP
+    form.virtualPrefixLen = response.data.virtualPrefixLen || 24
     form.networkName = response.data.networkName
     form.corePath = response.data.corePath || ''
     form.rpcPortal = response.data.rpcPortal
@@ -1516,6 +1539,7 @@ const saveSettings = async () => {
       enabled: form.enabled,
       listenPort: form.listenPort,
       virtualIP: form.virtualIP,
+      virtualPrefixLen: form.virtualPrefixLen,
       networkName: form.networkName,
       corePath: form.corePath,
       rpcPortal: form.rpcPortal,
