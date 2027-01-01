@@ -1411,7 +1411,7 @@ export default {
     },
     easytier: {
       title: 'EasyTier Networking Server',
-      tip: 'Devices are isolated by network group: each group has its own allowed port list and each device may only reach its own group ports; client-to-client traffic and any forwarding are blocked. The panel port is carved out of every group list; only the admin device (the first registered device) may reach it through the tunnel. Unregistered nodes get no group ports.',
+      tip: 'Devices are isolated by network group: each group has its own allowed port list and each device may only reach its own group ports; client-to-client traffic and any forwarding are blocked. The panel port is carved out of every group list; only the panel-created default admin device may reach it through the tunnel. Unregistered nodes get no group ports.',
       status: {
         running: 'Running',
         stopped: 'Stopped',
@@ -1438,7 +1438,7 @@ export default {
         limitsTitle: '5. Scale and limits',
         limits: 'The /24 virtual subnet holds at most ~253 devices (server and admin included). For hundreds of devices use Batch create in the device card (many at once, one hub restart), not one-by-one registration (each restarts the hub).\nWorld ports are unique network-wide; conflicts with other rooms or easytier-opened non-game ports are rejected with a warning at save time.',
         troubleshootTitle: '6. Troubleshooting',
-        troubleshoot: 'Cannot connect: confirm the fork easytier-core, [secure_mode] present in the config, device enabled, and the peer address is the server public IP:listen port.\nJoined but cannot enter the room: check the device group includes the room ports (direct address = server virtual IP:world port); general-group members can enter every room.\nTUN errors: run as administrator on Windows with wintun.dll/Packet.dll next to the core.\nPanel unreachable: only the admin device (the first registered) may reach it through the tunnel, whatever group others are in.',
+        troubleshoot: 'Cannot connect: confirm the fork easytier-core, [secure_mode] present in the config, device enabled, and the peer address is the server public IP:listen port.\nJoined but cannot enter the room: check the device group includes the room ports (direct address = server virtual IP:world port); general-group members can enter every room.\nTUN errors: run as administrator on Windows with wintun.dll/Packet.dll next to the core.\nPanel unreachable: only the admin device (auto-created at panel startup; the startup log prints the admin-group subscribe path) may reach it through the tunnel, whatever group others are in.',
       },
       settings: {
         title: 'Server Settings',
@@ -1480,7 +1480,7 @@ export default {
       },
       devices: {
         title: 'Access Devices',
-        firstAdminTip: 'The first registered device is the admin device (always in the admin group) and the only one that may reach the panel through the tunnel; other admin-group members cannot reach the panel port either. A device may only reach the ports of its own group; unregistered nodes get no ports. Disabled devices are fully isolated by ACL immediately.',
+        firstAdminTip: 'The admin device is created automatically at panel startup (default name admin, in the admin group; its subscription is the admin-group subscription — the startup log prints the path and easytier/admin-join.txt in the data dir holds the full join info). Devices registered afterwards never become admin automatically, and only this admin device may reach the panel through the tunnel; other admin-group members cannot reach the panel port either. Use the transfer-admin action to change it. A device may only reach the ports of its own group; unregistered nodes get no ports. Disabled devices are fully isolated by ACL immediately.',
         group: 'Group',
         groupDefault: 'Default group',
         groupAdmin: 'Admin group',
