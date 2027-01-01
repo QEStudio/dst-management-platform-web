@@ -21,6 +21,13 @@
           <v-btn
             class="mr-2"
             variant="tonal"
+            icon="ri-book-open-line"
+            :title="t('platform.easytier.docs.open')"
+            @click="docsDialog = true"
+          />
+          <v-btn
+            class="mr-2"
+            variant="tonal"
             icon="ri-settings-3-line"
             :title="t('platform.easytier.settings.open')"
             @click="settingsDialog = true"
@@ -382,6 +389,63 @@
             @click="createDevice"
           >
             {{ t('platform.easytier.devices.add') }}
+          </v-btn>
+        </v-col>
+      </v-row>
+
+      <v-row class="mt-1">
+        <v-col
+          cols="12"
+          md="3"
+        >
+          <v-text-field
+            v-model="batchDevice.prefix"
+            :label="t('platform.easytier.devices.batchPrefix')"
+            :hint="t('platform.easytier.devices.batchHint')"
+            persistent-hint
+            density="comfortable"
+          />
+        </v-col>
+        <v-col
+          cols="12"
+          md="2"
+        >
+          <v-text-field
+            v-model.number="batchDevice.count"
+            :label="t('platform.easytier.devices.batchCount')"
+            type="number"
+            min="1"
+            max="500"
+            density="comfortable"
+            hide-details
+          />
+        </v-col>
+        <v-col
+          cols="12"
+          md="2"
+        >
+          <v-select
+            v-model="batchDevice.group"
+            :items="groupItems"
+            :label="t('platform.easytier.devices.group')"
+            density="comfortable"
+            hide-details
+          />
+        </v-col>
+        <v-col
+          cols="12"
+          md="5"
+          class="d-flex align-center"
+        >
+          <v-btn
+            color="primary"
+            variant="tonal"
+            prepend-icon="ri-stack-line"
+            :loading="batchCreating"
+            :disabled="!batchDevice.count || batchDevice.count < 1"
+            @click="createDevicesBatch"
+          >
+            {{ t('platform.easytier.devices.batchAdd') }}
           </v-btn>
         </v-col>
       </v-row>
@@ -1201,6 +1265,43 @@
       </v-card-actions>
     </v-card>
   </v-dialog>
+  <v-dialog
+    v-model="docsDialog"
+    max-width="760"
+    scrollable
+  >
+    <v-card>
+      <v-card-title>{{ t('platform.easytier.docs.title') }}</v-card-title>
+      <v-divider />
+      <v-card-text>
+        <div
+          v-for="section in docSections"
+          :key="section.title"
+          class="mb-5"
+        >
+          <div class="text-subtitle-2 mb-1">
+            {{ section.title }}
+          </div>
+          <div
+            class="text-body-2"
+            style="white-space: pre-line"
+          >
+            {{ section.body }}
+          </div>
+        </div>
+      </v-card-text>
+      <v-divider />
+      <v-card-actions>
+        <v-spacer />
+        <v-btn
+          variant="text"
+          @click="docsDialog = false"
+        >
+          {{ t('common.close') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script setup>
@@ -1279,6 +1380,16 @@ const form = reactive({
   wgEnabled: false,
   wgPort: 0,
 })
+
+const docsDialog = ref(false)
+const docSections = computed(() => [
+  { title: t('platform.easytier.docs.connectTitle'), body: t('platform.easytier.docs.connect') },
+  { title: t('platform.easytier.docs.groupsTitle'), body: t('platform.easytier.docs.groups') },
+  { title: t('platform.easytier.docs.proxyTitle'), body: t('platform.easytier.docs.proxy') },
+  { title: t('platform.easytier.docs.keysTitle'), body: t('platform.easytier.docs.keys') },
+  { title: t('platform.easytier.docs.limitsTitle'), body: t('platform.easytier.docs.limits') },
+  { title: t('platform.easytier.docs.troubleshootTitle'), body: t('platform.easytier.docs.troubleshoot') },
+])
 
 const settingsDialog = ref(false)
 const clientConfigDialog = ref(false)
@@ -1502,6 +1613,25 @@ const confirmDeleteGroup = async () => {
     await Promise.all([loadGroups(), loadDevices()])
   } finally {
     groupDeleting.value = false
+  }
+}
+
+const batchDevice = reactive({ prefix: 'player', count: 10, group: 'default' })
+const batchCreating = ref(false)
+
+const createDevicesBatch = async () => {
+  batchCreating.value = true
+
+  try {
+    const response = await easytierApi.devicesBatch.post({
+      namePrefix: batchDevice.prefix.trim(),
+      count: Number(batchDevice.count) || 0,
+      group: batchDevice.group,
+    })
+    showSnackbar(response.message)
+    await Promise.all([loadDevices(), loadSettings(), loadGroups()])
+  } finally {
+    batchCreating.value = false
   }
 }
 

@@ -44,6 +44,12 @@ export default {
       return await http.post(this.url, data)
     },
   },
+  devicesBatch: {
+    url: `/easytier/devices/batch`,
+    post: async function (data) {
+      return await http.post(this.url, data)
+    },
+  },
   deviceUpdate: {
     url: `/easytier/devices/update`,
     post: async function (data) {
