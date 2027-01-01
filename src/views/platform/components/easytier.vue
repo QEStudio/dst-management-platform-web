@@ -757,10 +757,24 @@
             sm="6"
             md="4"
           >
+            <v-select
+              v-model="form.listenPortMode"
+              :items="listenPortModeItems"
+              :label="t('platform.easytier.settings.listenPortMode')"
+              density="comfortable"
+              hide-details
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            sm="6"
+            md="4"
+          >
             <v-number-input
               v-model="form.listenPort"
               :label="t('platform.easytier.settings.listenPort')"
-              :hint="settings ? t('platform.easytier.settings.listenPortHint', { port: settings.listenPortEnvDefault }) : ''"
+              :disabled="form.listenPortMode === 'env'"
+              :hint="settings ? (form.listenPortMode === 'env' ? t('platform.easytier.settings.listenPortEnvHint', { port: settings.serverPortEnv || '-' }) : t('platform.easytier.settings.listenPortHint', { port: settings.listenPortEnvDefault })) : ''"
               persistent-hint
               :min="1"
               :max="65535"
@@ -1399,6 +1413,7 @@ const actionLoading = ref(false)
 const form = reactive({
   enabled: true,
   listenPort: 11010,
+  listenPortMode: 'manual',
   virtualIP: '',
   virtualPrefixLen: 24,
   networkName: 'easylan',
@@ -1407,6 +1422,12 @@ const form = reactive({
   wgEnabled: false,
   wgPort: 0,
 })
+
+// 接入端口模式：env=自动跟随环境变量 SERVER_PORT（端口框禁用、改了也拉回），manual=手动指定以面板值为准
+const listenPortModeItems = computed(() => [
+  { title: t('platform.easytier.settings.listenPortModeEnv'), value: 'env' },
+  { title: t('platform.easytier.settings.listenPortModeManual'), value: 'manual' },
+])
 
 // 虚拟网段大小档位：前缀越小地址越多（/24 约 253 台、/20 约 4093 台、/16 约 6.5 万台）
 const prefixLenItems = computed(() => [
@@ -1461,6 +1482,7 @@ const loadSettings = async () => {
     settings.value = response.data
     form.enabled = response.data.enabled
     form.listenPort = response.data.listenPort
+    form.listenPortMode = response.data.listenPortMode === 'env' ? 'env' : 'manual'
     form.virtualIP = response.data.virtualIP
     form.virtualPrefixLen = response.data.virtualPrefixLen || 24
     form.networkName = response.data.networkName
@@ -1550,6 +1572,7 @@ const saveSettings = async () => {
     const payload = {
       enabled: form.enabled,
       listenPort: form.listenPort,
+      listenPortMode: form.listenPortMode,
       virtualIP: form.virtualIP,
       virtualPrefixLen: form.virtualPrefixLen,
       networkName: form.networkName,
