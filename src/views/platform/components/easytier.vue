@@ -213,6 +213,12 @@
                 >
                   {{ group.name }}
                 </div>
+                <div
+                  v-if="group.roomIDs && group.roomIDs.length"
+                  class="text-caption text-medium-emphasis"
+                >
+                  {{ t('platform.easytier.groups.linkedRooms') }}: {{ group.roomIDs.map(id => 'room-' + id).join(', ') }}
+                </div>
               </td>
               <td>
                 {{ group.memberCount }}
@@ -828,6 +834,22 @@
           class="mb-4"
           :text="t('platform.easytier.groups.roomManagedTip')"
         />
+        <v-alert
+          v-if="groupForm.original === 'default'"
+          color="info"
+          density="compact"
+          variant="tonal"
+          class="mb-4"
+          :text="t('platform.easytier.groups.defaultTip')"
+        />
+        <v-alert
+          v-if="groupForm.original === 'proxy'"
+          color="info"
+          density="compact"
+          variant="tonal"
+          class="mb-4"
+          :text="t('platform.easytier.groups.proxyTip')"
+        />
         <v-row>
           <v-col cols="12">
             <v-text-field
@@ -836,6 +858,21 @@
               :hint="t('platform.easytier.groups.nameHint')"
               :disabled="groupForm.builtin || !!groupForm.roomID"
               persistent-hint
+              density="comfortable"
+            />
+          </v-col>
+          <v-col
+            v-if="!groupForm.builtin && !groupForm.roomID"
+            cols="12"
+          >
+            <v-select
+              v-model="groupForm.roomIDs"
+              :items="roomGroupOptions"
+              :label="t('platform.easytier.groups.roomsLabel')"
+              :hint="t('platform.easytier.groups.roomsHint')"
+              persistent-hint
+              multiple
+              chips
               density="comfortable"
             />
           </v-col>
@@ -1189,8 +1226,24 @@ const groupChipLabel = group => {
     return t('platform.easytier.groups.custom')
   }
 
-  return group.name === 'admin' ? t('platform.easytier.groups.builtinAdmin') : t('platform.easytier.groups.builtinDefault')
+  if (group.name === 'admin') {
+    return t('platform.easytier.groups.builtinAdmin')
+  }
+  if (group.name === 'proxy') {
+    return t('platform.easytier.groups.builtinProxy')
+  }
+  return t('platform.easytier.groups.builtinDefault')
 }
+
+// 可关联的房间 = 已同步的房间托管组（建房间时自动出现）
+const roomGroupOptions = computed(() =>
+  groups.value
+    .filter(group => group.roomID > 0)
+    .map(group => ({
+      title: `${group.remark || group.name}（${group.name}）`,
+      value: group.roomID,
+    })),
+)
 
 const groupItems = computed(() =>
   groups.value.map(group => ({
@@ -1246,6 +1299,7 @@ const groupForm = reactive({
   udpPorts: '',
   builtin: false,
   roomID: 0,
+  roomIDs: [],
   members: [],
 })
 
@@ -1379,6 +1433,7 @@ const openNewGroup = () => {
   groupForm.udpPorts = ''
   groupForm.builtin = false
   groupForm.roomID = 0
+  groupForm.roomIDs = []
   groupForm.members = []
   groupDialog.value = true
 }
@@ -1390,6 +1445,7 @@ const openEditGroup = group => {
   groupForm.udpPorts = group.udpPorts || ''
   groupForm.builtin = !!group.builtin
   groupForm.roomID = group.roomID || 0
+  groupForm.roomIDs = [...(group.roomIDs || [])]
   groupForm.members = group.members || []
   groupDialog.value = true
 }
@@ -1406,12 +1462,14 @@ const saveGroup = async () => {
         newName: groupForm.name.trim() !== groupForm.original ? groupForm.name.trim() : '',
         tcpPorts: groupForm.tcpPorts.trim(),
         udpPorts: groupForm.udpPorts.trim(),
+        roomIDs: groupForm.roomIDs,
       })
     } else {
       response = await easytierApi.groups.post({
         name: groupForm.name.trim(),
         tcpPorts: groupForm.tcpPorts.trim(),
         udpPorts: groupForm.udpPorts.trim(),
+        roomIDs: groupForm.roomIDs,
       })
     }
 
