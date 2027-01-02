@@ -426,25 +426,18 @@
                   md="5"
                 >
                   <div>
-                    <div class="fcc flex-nowrap">
+                    <div
+                      class="d-flex align-center flex-nowrap"
+                      style="white-space: nowrap"
+                    >
                       <v-icon icon="ri-cpu-line" />
-                      <span
-                        class="mr-2 ml-1"
-                        style="white-space: nowrap; flex-shrink: 0"
-                      >{{ t('dashboard.card2.roomCpu') }}</span>
-                      <v-progress-linear
-                        :model-value="Math.min(100, roomCpu)"
-                        rounded
-                        height="8"
-                        rounded-bar
-                        color="grey-lighten-2"
-                        class="w-33 ml-2 flex-shrink-1"
-                        style="min-width: 24px"
-                      />
-                      <span
-                        class="ml-2"
-                        style="white-space: nowrap; flex-shrink: 0"
-                      >{{ roomCpu.toFixed(1) }}%</span>
+                      <span class="ml-1 text-body-2">{{ t('dashboard.card2.roomCpu') }}</span>
+                    </div>
+                    <div
+                      class="text-subtitle-1 font-weight-medium mt-1"
+                      style="white-space: nowrap"
+                    >
+                      {{ roomCpu.toFixed(1) }}%
                     </div>
                     <v-sparkline
                       :width="(card1Width/12)*5"
@@ -468,25 +461,18 @@
                   md="5"
                 >
                   <div>
-                    <div class="d-flex align-center justify-center flex-nowrap">
+                    <div
+                      class="d-flex align-center flex-nowrap"
+                      style="white-space: nowrap"
+                    >
                       <v-icon icon="ri-ram-2-line" />
-                      <span
-                        class="mr-2 ml-1"
-                        style="white-space: nowrap; flex-shrink: 0"
-                      >{{ t('dashboard.card2.roomMem') }}</span>
-                      <v-progress-linear
-                        :model-value="Math.min(100, roomMemPercent)"
-                        rounded
-                        height="8"
-                        rounded-bar
-                        color="grey-lighten-2"
-                        class="w-33 ml-2 flex-shrink-1"
-                        style="min-width: 24px"
-                      />
-                      <span
-                        class="ml-2"
-                        style="white-space: nowrap; flex-shrink: 0"
-                      >{{ formatMemMB(roomMemMB) }} · {{ roomMemPercent.toFixed(1) }}%</span>
+                      <span class="ml-1 text-body-2">{{ t('dashboard.card2.roomMem') }}</span>
+                    </div>
+                    <div
+                      class="text-subtitle-1 font-weight-medium mt-1"
+                      style="white-space: nowrap"
+                    >
+                      {{ formatMemMB(roomMemMB) }} · {{ roomMemPercent.toFixed(1) }}%
                     </div>
                     <v-sparkline
                       :width="(card1Width/12)*5"
