@@ -426,18 +426,25 @@
                   md="5"
                 >
                   <div>
-                    <div class="fcc">
+                    <div class="fcc flex-nowrap">
                       <v-icon icon="ri-cpu-line" />
-                      <span class="mr-2 ml-1">{{ t('dashboard.card2.roomCpu') }}</span>
+                      <span
+                        class="mr-2 ml-1"
+                        style="white-space: nowrap; flex-shrink: 0"
+                      >{{ t('dashboard.card2.roomCpu') }}</span>
                       <v-progress-linear
                         :model-value="Math.min(100, roomCpu)"
                         rounded
                         height="8"
                         rounded-bar
                         color="grey-lighten-2"
-                        class="w-33 ml-2"
+                        class="w-33 ml-2 flex-shrink-1"
+                        style="min-width: 24px"
                       />
-                      <span class="ml-2">{{ roomCpu.toFixed(1) }}%</span>
+                      <span
+                        class="ml-2"
+                        style="white-space: nowrap; flex-shrink: 0"
+                      >{{ roomCpu.toFixed(1) }}%</span>
                     </div>
                     <v-sparkline
                       :width="(card1Width/12)*5"
@@ -461,18 +468,25 @@
                   md="5"
                 >
                   <div>
-                    <div class="d-flex align-center justify-center">
+                    <div class="d-flex align-center justify-center flex-nowrap">
                       <v-icon icon="ri-ram-2-line" />
-                      <span class="mr-2 ml-1">{{ t('dashboard.card2.roomMem') }}</span>
+                      <span
+                        class="mr-2 ml-1"
+                        style="white-space: nowrap; flex-shrink: 0"
+                      >{{ t('dashboard.card2.roomMem') }}</span>
                       <v-progress-linear
                         :model-value="Math.min(100, roomMemPercent)"
                         rounded
                         height="8"
                         rounded-bar
                         color="grey-lighten-2"
-                        class="w-33 ml-2"
+                        class="w-33 ml-2 flex-shrink-1"
+                        style="min-width: 24px"
                       />
-                      <span class="ml-2">{{ formatMemMB(roomMemMB) }} · {{ roomMemPercent.toFixed(1) }}%</span>
+                      <span
+                        class="ml-2"
+                        style="white-space: nowrap; flex-shrink: 0"
+                      >{{ formatMemMB(roomMemMB) }} · {{ roomMemPercent.toFixed(1) }}%</span>
                     </div>
                     <v-sparkline
                       :width="(card1Width/12)*5"

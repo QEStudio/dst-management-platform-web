@@ -11,6 +11,7 @@
         >
           <v-btn-toggle
             v-model="scope"
+            class="flex-shrink-0"
             mandatory
             density="compact"
             variant="outlined"
@@ -54,7 +55,10 @@
           </v-btn>
         </div>
       </div>
-      <div class="text-caption text-medium-emphasis mt-1">
+      <div
+        class="text-caption text-medium-emphasis mt-1"
+        style="white-space: normal"
+      >
         {{ scopeTipText }}
       </div>
     </v-card-title>
