@@ -20,6 +20,7 @@ declare module 'vue' {
     CodeEditor: typeof import('./src/components/CodeEditor.vue')['default']
     ConfirmBox: typeof import('./src/components/ConfirmBox.vue')['default']
     DmpUpdateDialog: typeof import('./src/components/DmpUpdateDialog.vue')['default']
+    DocsDialog: typeof import('./src/components/DocsDialog.vue')['default']
     ErrorHeader: typeof import('./src/components/ErrorHeader.vue')['default']
     Message: typeof import('./src/components/Message.vue')['default']
     MoreBtn: typeof import('./src/@core/components/MoreBtn.vue')['default']

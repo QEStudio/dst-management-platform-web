@@ -99,6 +99,8 @@ export const printLogo = () => {
     repository = repository + chars[idx[i]]
   }
   star = '如果你觉得饥荒管理平台对你有帮助的话，那就来🌟一下吧\n'
+  profile = 'https://github.com/QEStudio'
+  repository = 'https://github.com/QEStudio/dst-management-platform-api'
 
   console.log(
     `%c  `,

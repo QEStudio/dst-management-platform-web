@@ -4,9 +4,7 @@
     icon="ri-book-marked-line"
     color="default"
     variant="text"
-    href="https://miraclesses.top/"
-    target="_blank"
-    rel="noopener noreferrer"
+    @click="openDocs"
   />
 </template>
 
@@ -14,5 +12,10 @@
 import { useI18n } from "vue-i18n"
 
 const { t } = useI18n()
+
+// 文档按钮指向面板内置说明弹窗
+const openDocs = () => {
+  window.dispatchEvent(new Event('open-docs-dialog'))
+}
 </script>
 

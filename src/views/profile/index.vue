@@ -22,9 +22,6 @@
       <v-tab value="profile">
         {{ t('profile.title') }}
       </v-tab>
-      <v-tab value="cloud">
-        {{ t('cloud.account.title') }}
-      </v-tab>
     </v-tabs>
     <v-tabs-window
       v-model="activeTab"
@@ -130,16 +127,6 @@
           </v-card-text>
         </div>
       </v-tabs-window-item>
-      <v-tabs-window-item value="cloud">
-        <div
-          class="profile-scroll"
-          :style="{height: contentHeight + 'px'}"
-        >
-          <div class="pa-4">
-            <cloud-account-panel />
-          </div>
-        </div>
-      </v-tabs-window-item>
     </v-tabs-window>
   </v-card>
 </template>
@@ -160,7 +147,6 @@ import { sleep } from "@/utils/tools.js"
 import userApi from "@/api/user.js"
 import { showSnackbar } from "@/utils/snackbar.js"
 import { useRouter } from "vue-router"
-import CloudAccountPanel from "@/components/cloud/CloudAccountPanel.vue"
 
 
 const userStore = useUserStore()

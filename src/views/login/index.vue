@@ -10,138 +10,26 @@
       <navbar-theme-switcher />
     </div>
   </div>
-  <!-- 云账号背景（固定在舞台之外，切换时只淡入淡出，不随场景缩放） -->
-  <transition name="cloud-backdrop-fade">
-    <div
-      v-if="isCloudMode"
-      class="cloud-backdrop"
-      aria-hidden="true"
-    >
-      <span class="cloud-backdrop__beam" />
-      <span class="cloud-backdrop__beam cloud-backdrop__beam--alt" />
-      <span class="cloud-backdrop__grid" />
-      <span class="cloud-backdrop__orb cloud-backdrop__orb--one" />
-      <span class="cloud-backdrop__orb cloud-backdrop__orb--two" />
-      <span class="cloud-backdrop__orb cloud-backdrop__orb--three" />
-      <span class="cloud-backdrop__orb cloud-backdrop__orb--four" />
-    </div>
-  </transition>
 
-  <div
-    ref="stageRef"
-    class="login-stage d-flex justify-center pa-4"
-    :class="{ 'login-stage--cloud': isCloudMode }"
-  >
-    <!-- 云账号品牌介绍（桌面端） -->
-    <aside
-      v-if="isCloudMode"
-      class="cloud-brand d-none d-lg-flex"
-    >
-      <span class="cloud-brand__badge">
-        <span class="cloud-brand__dot" />
-        DMP Cloud
-      </span>
-      <h2 class="cloud-brand__title">
-        {{ t('cloud.login.brandTitle') }}
-        <br>
-        <span class="cloud-gradient-text">{{ t('cloud.login.brandHighlight') }}</span>
-      </h2>
-      <p class="cloud-brand__desc">
-        {{ t('cloud.login.brandDesc') }}
-      </p>
-      <ul class="cloud-brand__points">
-        <li
-          v-for="point in cloudPoints"
-          :key="point.title"
-          class="cloud-brand__point"
-        >
-          <span class="cloud-brand__icon">
-            <v-icon
-              :icon="point.icon"
-              size="18"
-            />
-          </span>
-          <span>
-            <span class="cloud-brand__point-title">{{ point.title }}</span>
-            <span class="cloud-brand__point-desc">{{ point.desc }}</span>
-          </span>
-        </li>
-      </ul>
-      <a
-        class="cloud-brand__site"
-        :href="cloudSiteUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <v-icon
-          icon="ri-external-link-line"
-          size="15"
-        />
-        {{ t('cloud.login.officialSite') }}
-      </a>
-    </aside>
+
+  <div class="login-stage d-flex justify-center pa-4">
+
 
     <!-- 登录卡片 -->
     <v-card
-      ref="cardRef"
-      :width="isCloudMode ? 460 : 448"
+      :width="448"
       class="auth-card"
-      :class="{ 'auth-card--cloud': isCloudMode }"
       :style="cardStyle"
     >
       <v-card-text class="mt-4">
-        <div
-          v-if="isCloudMode"
-          class="cloud-head"
-        >
-          <span class="cloud-head__text">
-            <span class="cloud-head__title">DMP Cloud</span>
-            <span class="cloud-head__sub">{{ t('cloud.login.cardSubtitle') }}</span>
-          </span>
-        </div>
-        <span
-          v-else
-          style="font-size: 1.5em"
-        >
+        <span style="font-size: 1.5em">
           {{ $t('login.welcome') }}
         </span>
       </v-card-text>
 
       <v-card-text class="mt-6">
-        <v-tabs
-          v-model="loginMode"
-          grow
-          color="primary"
-          align-tabs="center"
-          :class="{ 'cloud-tabs': isCloudMode }"
-          style="border-bottom: none"
-          @update:model-value="saveLoginMode"
-        >
-          <v-tab value="local">
-            <v-icon
-              v-if="isCloudMode"
-              icon="ri-hard-drive-3-line"
-              size="16"
-              class="me-2"
-            />
-            {{ t('cloud.login.localTab') }}
-          </v-tab>
-          <v-tab value="cloud">
-            <v-icon
-              v-if="isCloudMode"
-              icon="ri-cloud-line"
-              size="16"
-              class="me-2"
-            />
-            {{ t('cloud.login.cloudTab') }}
-          </v-tab>
-        </v-tabs>
-        <v-tabs-window
-          :model-value="visualMode"
-          :transition-duration="0"
-          class="mt-4"
-        >
-          <v-tabs-window-item value="local">
+
+        <div class="mt-4">
             <v-form @submit.prevent="handleLogin">
               <v-row class="mt-2">
                 <v-col cols="12">
@@ -294,86 +182,11 @@
                 </v-col>
               </v-row>
             </v-form>
-          </v-tabs-window-item>
-          <v-tabs-window-item value="cloud">
-            <v-form @submit.prevent="handleCloudLogin">
-              <v-row class="mt-2">
-                <v-col cols="12">
-                  <v-text-field
-                    v-model="cloudLoginForm.identity"
-                    :label="t('cloud.login.identity')"
-                    :rules="cloudRules.identity"
-                    autocomplete="username"
-                    prepend-inner-icon="ri-user-line"
-                    clearable
-                    :placeholder="t('placeholders.login.cloudIdentity')"
-                  />
-                </v-col>
-                <v-col cols="12">
-                  <v-text-field
-                    v-model="cloudLoginForm.password"
-                    :append-inner-icon="isPasswordVisible ? 'ri-eye-off-line' : 'ri-eye-line'"
-                    :type="isPasswordVisible ? 'text' : 'password'"
-                    autocomplete="current-password"
-                    :label="t('cloud.login.password')"
-                    :rules="cloudRules.password"
-                    prepend-inner-icon="ri-lock-line"
-                    :placeholder="t('placeholders.login.cloudPassword')"
-                    @click:append-inner="isPasswordVisible = !isPasswordVisible"
-                  />
-                  <v-btn
-                    block
-                    class="my-6 cloud-submit"
-                    type="submit"
-                    :loading="cloudLoginLoading"
-                  >
-                    <v-icon
-                      v-if="!cloudLoginLoading"
-                      icon="ri-cloud-line"
-                      size="18"
-                      class="me-2"
-                    />
-                    {{ t('cloud.login.submit') }}
-                  </v-btn>
-                  <v-alert
-                    v-if="registered"
-                    type="info"
-                    variant="tonal"
-                    density="compact"
-                  >
-                    {{ t('cloud.login.firstUseTip') }}
-                  </v-alert>
-
-                  <div class="cloud-foot">
-                    <span class="cloud-foot__note">
-                      <v-icon
-                        icon="ri-shield-check-line"
-                        size="14"
-                      />
-                      {{ t('cloud.login.footnote') }}
-                    </span>
-                    <a
-                      class="cloud-foot__link d-flex d-lg-none"
-                      :href="cloudSiteUrl"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {{ t('cloud.login.officialSite') }}
-                      <v-icon
-                        icon="ri-arrow-right-up-line"
-                        size="14"
-                      />
-                    </a>
-                  </div>
-                </v-col>
-              </v-row>
-            </v-form>
-          </v-tabs-window-item>
-        </v-tabs-window>
+        </div>
       </v-card-text>
     </v-card>
 
-    <template v-if="!isCloudMode">
+    <template>
       <v-img
         :src="authV1Tree"
         :width="250"
@@ -409,9 +222,7 @@ import avatar3 from '@images/avatars/avatar-3.png'
 import avatar4 from '@images/avatars/avatar-4.png'
 import colors from 'vuetify/lib/util/colors'
 import userApi from '@/api/user'
-import cloudApi from '@/api/cloud'
 import { deepCopy, getBrowserLang } from "@/utils/tools"
-import { cloudSyncSummary } from "@/utils/cloud"
 import { showSnackbar } from "@/utils/snackbar"
 import useUserStore from "@store/user"
 import useGlobalStore from "@store/global"
@@ -436,160 +247,10 @@ const loginForm = ref({
   password: '',
 })
 
-const loginMode = ref('local')
 
-// DMP Cloud 官网地址
-const cloudSiteUrl = 'https://dmp-cloud.miraclesses.top/'
 
-// 实际渲染的形态：切换时先让旧场景淡出，等完全不可见后再替换布局、配色与表单
-const visualMode = ref('local')
-
-const isCloudMode = computed(() => visualMode.value === 'cloud')
-
-const stageRef = ref()
-const cardRef = ref()
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-const waitFrame = () => new Promise(resolve => requestAnimationFrame(() => resolve()))
-
-let sceneSwitching = false
-let pendingMode = null
-let sceneAnimations = []
-let sceneDisposed = false
-
-const stopSceneAnimations = () => {
-  sceneAnimations.forEach(animation => animation.cancel())
-  sceneAnimations = []
-}
-
-// stage 负责整体淡入淡出，卡片额外做一点下沉 / 回弹，读屏和表单状态都不受影响
-const playSceneAnimation = async (from, to, duration, easing) => {
-  const stage = stageRef.value
-  const card = cardRef.value?.$el
-
-  if (!stage) return
-
-  const animations = [
-    stage.animate(
-      [{ opacity: from.opacity }, { opacity: to.opacity }],
-      { duration, easing, fill: 'forwards' },
-    ),
-  ]
-
-  if (card) {
-    animations.push(card.animate(
-      [{ transform: from.transform }, { transform: to.transform }],
-      { duration, easing, fill: 'forwards' },
-    ))
-  }
-
-  sceneAnimations.push(...animations)
-  await Promise.all(animations.map(animation => animation.finished.catch(() => {})))
-}
-
-const runSceneSwitch = async mode => {
-  if (prefersReducedMotion()) {
-    visualMode.value = mode
-
-    return
-  }
-
-  await playSceneAnimation(
-    { opacity: 1, transform: 'translateY(0) scale(1)' },
-    { opacity: 0, transform: 'translateY(10px) scale(0.985)' },
-    170,
-    'cubic-bezier(0.4, 0, 1, 1)',
-  )
-
-  if (sceneDisposed) return
-
-  // 旧场景已经不可见，此时替换布局与配色不会产生跳变
-  visualMode.value = mode
-  await nextTick()
-  await waitFrame()
-
-  if (sceneDisposed) return
-
-  await playSceneAnimation(
-    { opacity: 0, transform: 'translateY(10px) scale(0.985)' },
-    { opacity: 1, transform: 'translateY(0) scale(1)' },
-    420,
-    'cubic-bezier(0.22, 1, 0.36, 1)',
-  )
-
-  stopSceneAnimations()
-}
-
-const flushSceneSwitch = async () => {
-  if (sceneSwitching) return
-
-  sceneSwitching = true
-
-  while (pendingMode && pendingMode !== visualMode.value) {
-    const mode = pendingMode
-
-    pendingMode = null
-    await runSceneSwitch(mode)
-  }
-
-  sceneSwitching = false
-}
-
-watch(loginMode, mode => {
-  if (mode === visualMode.value && !sceneSwitching) return
-
-  pendingMode = mode
-  flushSceneSwitch()
-})
-
-onBeforeUnmount(() => {
-  sceneDisposed = true
-  stopSceneAnimations()
-})
-
-// 云账号模式下卡片垂直居中，本地账号保持原有位置
-const cardStyle = computed(() => {
-  if (isCloudMode.value) return { marginTop: '0px' }
-
-  return mobile.value ? { marginTop: '10vh' } : { marginTop: '25vh' }
-})
-
-// 云账号品牌介绍要点
-const cloudPoints = computed(() => [
-  {
-    icon: 'ri-heart-3-line',
-    title: t('cloud.login.pointFavoriteTitle'),
-    desc: t('cloud.login.pointFavoriteDesc'),
-  },
-  {
-    icon: 'ri-key-2-line',
-    title: t('cloud.login.pointTokenTitle'),
-    desc: t('cloud.login.pointTokenDesc'),
-  },
-  {
-    icon: 'ri-archive-2-line',
-    title: t('cloud.login.pointArchiveTitle'),
-    desc: t('cloud.login.pointArchiveDesc'),
-  },
-])
-
-const cloudLoginForm = ref({
-  identity: '',
-  password: '',
-})
-
-const cloudRules = {
-  identity: [
-    value => Boolean(value?.trim()) || t('cloud.login.identityRule'),
-  ],
-  password: [
-    value => Boolean(value) || t('cloud.login.passwordRule'),
-  ],
-}
-
-const cloudLoginLoading = ref(false)
+// 卡片位置：移动端距顶部 10vh，桌面端 25vh
+const cardStyle = computed(() => mobile.value ? { marginTop: '10vh' } : { marginTop: '25vh' })
 
 const vuetifyTheme = useTheme()
 
@@ -640,66 +301,6 @@ const handleLogin = async () => {
   }).finally(() => {
     loginLoading.value = false
   })
-}
-
-const handleCloudLogin = async () => {
-  if (!cloudLoginForm.value.identity.trim()) {
-    showSnackbar(t('cloud.login.identityRule'), "error")
-
-    return
-  }
-  if (!cloudLoginForm.value.password) {
-    showSnackbar(t('cloud.login.passwordRule'), "error")
-
-    return
-  }
-
-  cloudLoginLoading.value = true
-
-  try {
-    const response = await cloudApi.login.post({
-      identity: cloudLoginForm.value.identity.trim(),
-      password: cloudLoginForm.value.password,
-    })
-
-    const data = response.data || {}
-
-    userStore.token = data.token
-
-    const resUser = await userApi.base.get()
-
-    userStore.userInfo = resUser.data
-
-    const resMenu = await userApi.menu.get()
-
-    userStore.menus = resMenu.data
-
-    const redirect = router.currentRoute.value.query.redirect || '/rooms'
-
-    if (globalStore.language === "") {
-      globalStore.language = getBrowserLang()
-    }
-    await router.push(redirect)
-
-    const tips = []
-
-    if (data.fallback) {
-      tips.push(t('cloud.login.fallback'))
-    } else {
-      tips.push(response.message || t('login.loginSuccess'))
-    }
-    if (data.sync) {
-      tips.push(cloudSyncSummary(t, data.sync))
-    }
-    if (data.syncError) {
-      tips.push(data.syncError)
-    }
-    showSnackbar(tips.join('；'), data.fallback || data.syncError ? 'warning' : 'success')
-  } catch {
-    // 接口异常由 Axios 拦截器统一提示
-  } finally {
-    cloudLoginLoading.value = false
-  }
 }
 
 const registerDialogVisible = ref(false)
@@ -792,25 +393,13 @@ const getRegistered = () => {
   })
 }
 
-const setLastLoginMode = () => {
-  if (globalStore.dmpCloud.loginMode) {
-    loginMode.value = globalStore.dmpCloud.loginMode
-  }
-}
-
-const saveLoginMode = () => {
-  globalStore.dmpCloud.loginMode = loginMode.value
-}
-
 onMounted(() => {
   getRegistered()
-  setLastLoginMode()
 })
 </script>
 
 <style lang="scss" scoped>
 @use "@core/scss/template/pages/page-auth";
-@use "@core/scss/template/pages/page-auth-cloud";
 
 .header {
   position: relative;

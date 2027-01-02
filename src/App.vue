@@ -24,6 +24,7 @@
   <v-app v-if="!showInitialLoading">
     <message />
     <readme-dialog v-if="!IsLite" />
+    <docs-dialog />
     <router-view
       v-if="showRouter"
       :key="routerKey"

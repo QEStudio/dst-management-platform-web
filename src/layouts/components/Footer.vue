@@ -11,11 +11,11 @@
         class="mx-1"
       />
       By <a
-        href="https://github.com/miracleEverywhere"
+        href="https://github.com/QEStudio"
         target="_blank"
         rel="noopener noreferrer"
         class="text-primary ms-1"
-      >miracleEverywhere</a>
+      >QEStudio</a>
     </span>
     <!-- 👉 Footer: right content -->
     <span class="d-md-flex gap-x-4 text-primary d-none">
@@ -25,13 +25,13 @@
         rel="noopener noreferrer"
       >MITNC-1.0</a>
       <a
-        href="https://demos.themeselection.com/materio-vuetify-vuejs-admin-template/documentation/"
-        target="noopener noreferrer"
+        href="#"
+        @click.prevent="window.dispatchEvent(new Event('open-docs-dialog'))"
       >文档</a>
       <a
-        href="https://themeselection.com/support/"
+        href="https://github.com/QEStudio/dst-management-platform-api"
         target="noopener noreferrer"
-      >欢迎加群</a>
+      >GitHub</a>
     </span>
   </div>
 </template>
