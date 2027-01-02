@@ -148,6 +148,24 @@
               </template>
             </v-number-input>
           </v-col>
+          <v-col>
+            <v-number-input
+              v-model="globalSettingsForm.sysMetricsInterval"
+              v-tooltip="t('platform.settings.form.sysMetricsInterval.tip')"
+              :rules="globalSettingsFormRules.sysMetricsInterval"
+              :disabled="!globalSettingsForm.sysMetricsEnable"
+              :label="t('platform.settings.form.sysMetricsInterval.title')"
+              :min="2"
+              :max="300"
+              style="margin-bottom: -1.25rem"
+            >
+              <template #append-inner>
+                <div style="width: 50px">
+                  {{ t('platform.settings.form.sysMetricsInterval.unit') }}
+                </div>
+              </template>
+            </v-number-input>
+          </v-col>
           <v-spacer v-if="!mobile" />
         </v-row>
         <!-- 游戏更新 -->
@@ -434,6 +452,7 @@ const globalSettingsFormOld = ref({
   UIDMaintainEnable: false,
   sysMetricsEnable: false,
   sysMetricsSetting: undefined,
+  sysMetricsInterval: 2,
   autoUpdateEnable: false,
   autoUpdateSetting: '',
   autoUpdateRestart: false,
@@ -446,6 +465,7 @@ const globalSettingsForm = ref({
   UIDMaintainEnable: false,
   sysMetricsEnable: false,
   sysMetricsSetting: undefined,
+  sysMetricsInterval: 2,
   autoUpdateEnable: false,
   autoUpdateSetting: '',
   autoUpdateRestart: false,
@@ -465,6 +485,13 @@ const globalSettingsFormRules = ref({
       if (value) return true
 
       return t('platform.settings.form.sysMetricsSetting.required')
+    },
+  ],
+  sysMetricsInterval: [
+    value => {
+      if (value >= 2) return true
+
+      return t('platform.settings.form.sysMetricsInterval.required')
     },
   ],
 })

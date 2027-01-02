@@ -1235,6 +1235,12 @@ export default {
           required: '请输入系统监控数据保留时长',
           unit: '小时',
         },
+        sysMetricsInterval: {
+          title: '系统监控采样间隔',
+          tip: '间隔越小曲线越细，范围2-300秒，默认2秒',
+          required: '请输入2-300之间的采样间隔',
+          unit: '秒',
+        },
         autoUpdateEnable: {
           title: '自动更新游戏',
           tip: '当然，饥荒专用服务器也是需要更新的',

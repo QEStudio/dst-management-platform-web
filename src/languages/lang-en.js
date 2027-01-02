@@ -1235,6 +1235,12 @@ export default {
           required: 'Please enter the Metrics Retaining Time',
           unit: 'Hour',
         },
+        sysMetricsInterval: {
+          title: 'Metrics Sampling Interval',
+          tip: 'Lower is finer, 2-300 seconds, default 2',
+          required: 'Please enter an interval between 2 and 300',
+          unit: 'Sec',
+        },
         autoUpdateEnable: {
           title: 'Auto Update Game',
           tip: 'Of course, the DST dedicated server also needs to be updated',
