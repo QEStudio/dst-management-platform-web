@@ -36,6 +36,30 @@
           {{ t('global.github') }}
         </v-btn>
       </v-card-text>
+      <v-card-text class="px-6 pb-0 d-flex align-center flex-wrap gap-2">
+        <span class="text-caption">{{ t('global.readme.snoozeTip') }}</span>
+        <v-btn
+          variant="text"
+          size="small"
+          @click="setSnooze(1)"
+        >
+          {{ t('global.readme.snooze1') }}
+        </v-btn>
+        <v-btn
+          variant="text"
+          size="small"
+          @click="setSnooze(3)"
+        >
+          {{ t('global.readme.snooze3') }}
+        </v-btn>
+        <v-btn
+          variant="text"
+          size="small"
+          @click="setSnooze(7)"
+        >
+          {{ t('global.readme.snooze7') }}
+        </v-btn>
+      </v-card-text>
       <v-card-actions>
         <v-spacer />
         <v-btn
@@ -58,50 +82,44 @@ const userStore = useUserStore()
 
 const dialogVisible = ref(false)
 
-// simpfun 定制提示：每次新的登录会话首次打开页面时显示，点「我已知晓」后本会话不再重复弹出；
-// sessionStorage 随标签页会话失效，关闭重开或重新登录后会再次提醒。
-const GUIDE_SEEN_KEY = 'simpfun-custom-guide-seen'
+// simpfun 定制提示：面板每次打开都会弹出，以提醒使用者这是定制版、并非原作者版本；
+// 「我已知晓」仅关闭本次，下次打开仍会弹出；也可设置最长 7 天的不打扰（仅存本机浏览器 localStorage，不随账号同步）。
+const SNOOZE_KEY = 'simpfun-custom-guide-snooze-until'
+const MAX_SNOOZE_DAYS = 7
+const DAY_MS = 24 * 60 * 60 * 1000
 
-const hasSeenGuide = () => {
+const snoozeUntil = () => {
   try {
-    return sessionStorage.getItem(GUIDE_SEEN_KEY) === '1'
+    return Number(localStorage.getItem(SNOOZE_KEY)) || 0
   } catch {
-    return false
-  }
-}
-
-const markGuideSeen = () => {
-  try {
-    sessionStorage.setItem(GUIDE_SEEN_KEY, '1')
-  } catch {
-    // sessionStorage 不可用时每次打开仍会提醒
-  }
-}
-
-const clearGuideSeen = () => {
-  try {
-    sessionStorage.removeItem(GUIDE_SEEN_KEY)
-  } catch {
-    // 忽略
+    return 0
   }
 }
 
 const checkReadme = token => {
   if (!token) {
-    // 退出登录后清掉本会话标记，下次登录重新提醒
-    clearGuideSeen()
     dialogVisible.value = false
 
     return
   }
 
-  if (!hasSeenGuide()) {
+  if (Date.now() >= snoozeUntil()) {
     dialogVisible.value = true
   }
 }
 
 const acknowledge = () => {
-  markGuideSeen()
+  dialogVisible.value = false
+}
+
+const setSnooze = days => {
+  const clampedDays = Math.min(Math.max(Number(days) || 0, 0), MAX_SNOOZE_DAYS)
+
+  try {
+    localStorage.setItem(SNOOZE_KEY, String(Date.now() + clampedDays * DAY_MS))
+  } catch {
+    // localStorage 不可用时无法不打扰，每次打开仍会提醒
+  }
   dialogVisible.value = false
 }
 

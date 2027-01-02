@@ -61,6 +61,10 @@ export default {
       close: 'Close',
     },
     readme: {
+      snoozeTip: 'Do not remind me (up to 7 days, this device only):',
+      snooze1: '1 day',
+      snooze3: '3 days',
+      snooze7: '7 days',
       title: 'Welcome to the simpfun Custom Panel',
       content: 'You are using the simpfun custom panel, built by the image developer from an open-source project. If you run into problems, please contact the image developer — do not contact the original project\'s author, who provides no support for this custom build. Features in this build usually lag behind the upstream project; please refer to the in-panel documentation below. Game changes (rooms, mods, players) still require a game restart to take effect.',
       confirm: 'I Understand',
