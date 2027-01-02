@@ -1195,8 +1195,11 @@ export default {
       read: '读取',
       write: '写入',
       swap: 'Swap 使用率',
-      scopeTip: '容器视角按 cgroup 限额计算；负载、网络与磁盘 IO 为系统级指标，两种视角相同',
+      scopeTip: 'CPU、内存、Swap 与磁盘 IO 随视角切换（容器视角为 cgroup 口径）；网络为当前网络命名空间流量，负载与磁盘占用为系统级指标',
       containerLimit: 'CPU 上限 {cpu} 核 · 内存上限 {mem}',
+      hostCapacity: '宿主机 CPU {cpu} 核 · 内存总量 {mem}',
+      cpuCores: '{n} 核',
+      cpuLimitCores: '上限 {n} 核',
       unlimited: '不限额',
     },
     settings: {

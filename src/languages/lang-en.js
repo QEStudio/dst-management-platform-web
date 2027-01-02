@@ -1195,8 +1195,11 @@ export default {
       read: 'Read',
       write: 'Write',
       swap: 'Swap Usage',
-      scopeTip: 'Container scope is relative to cgroup limits; load, network and disk I/O are system-level in both scopes',
+      scopeTip: 'CPU, memory, swap and disk I/O follow the selected scope (container = cgroup); network is the current namespace traffic, load and disk usage are system-level',
       containerLimit: 'CPU limit {cpu} cores · Memory limit {mem}',
+      hostCapacity: 'Host CPU {cpu} cores · Memory {mem}',
+      cpuCores: '{n} cores',
+      cpuLimitCores: '{n}-core limit',
       unlimited: 'unlimited',
     },
     settings: {

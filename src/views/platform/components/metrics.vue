@@ -149,9 +149,13 @@ const scopeTipText = computed(() => {
   if (!containerAvailable.value) return tip
   const last = rawSamples.value[rawSamples.value.length - 1]
   if (!last) return tip
-  const cpu = last.cpuLimitCores > 0 ? Number(last.cpuLimitCores).toFixed(2).replace(/\.?0+$/, '') : t('platform.metrics.unlimited')
-  const mem = last.containerMemLimit > 0 ? fmtBytes(last.containerMemLimit) : t('platform.metrics.unlimited')
-  return `${tip} · ${t('platform.metrics.containerLimit', { cpu, mem })}`
+  if (scope.value === 'container') {
+    const cpu = last.cpuLimitCores > 0 ? Number(last.cpuLimitCores).toFixed(2).replace(/\.?0+$/, '') : t('platform.metrics.unlimited')
+    const mem = last.containerMemLimit > 0 ? fmtBytes(last.containerMemLimit) : t('platform.metrics.unlimited')
+    return `${tip} · ${t('platform.metrics.containerLimit', { cpu, mem })}`
+  }
+  const hostMem = last.hostMemTotal > 0 ? fmtBytes(last.hostMemTotal) : t('platform.metrics.unlimited')
+  return `${tip} · ${t('platform.metrics.hostCapacity', { cpu: last.hostCpuCores || '-', mem: hostMem })}`
 })
 
 const makeOption = (unit, seriesDefs) => ({
@@ -239,14 +243,33 @@ const chartCells = computed(() => {
   const cpuVal = cont ? s.containerCpu : s.cpu
   const memVal = cont ? s.containerMemory : s.memory
   const swapVal = cont ? s.containerSwap : s.swap
+  const pct = v => `${(Number(v) || 0).toFixed(1)}%`
+  const fmtCores = n => {
+    const v = Number(n) || 0
+    return Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/\.?0+$/, '')
+  }
+  const hostCores = Number(s.hostCpuCores) || 0
+  const cpuCap = cont
+    ? (s.cpuLimitCores > 0 ? t('platform.metrics.cpuLimitCores', { n: fmtCores(s.cpuLimitCores) }) : hostCores > 0 ? t('platform.metrics.cpuCores', { n: hostCores }) : '')
+    : (hostCores > 0 ? t('platform.metrics.cpuCores', { n: hostCores }) : '')
+  const memCurrent = cont
+    ? (s.containerMemLimit > 0 ? `${fmtBytes(s.containerMemUsed)} / ${fmtBytes(s.containerMemLimit)} · ${pct(memVal)}` : `${fmtBytes(s.containerMemUsed)} · ${pct(memVal)}`)
+    : (s.hostMemTotal > 0 ? `${fmtBytes(s.hostMemUsed)} / ${fmtBytes(s.hostMemTotal)} · ${pct(memVal)}` : pct(memVal))
+  const swapCurrent = cont
+    ? `${fmtBytes(s.containerSwapUsed)} · ${pct(swapVal)}`
+    : (s.hostSwapTotal > 0 ? `${fmtBytes(s.hostSwapUsed)} / ${fmtBytes(s.hostSwapTotal)} · ${pct(swapVal)}` : pct(swapVal))
+  const diskCurrent = s.diskTotal > 0 ? `${fmtBytes(s.diskUsed)} / ${fmtBytes(s.diskTotal)} · ${pct(s.disk)}` : pct(s.disk)
+  const useContIO = cont && s.containerIOAvailable
+  const ioRead = useContIO ? s.containerDiskReadRate : s.diskReadRate
+  const ioWrite = useContIO ? s.containerDiskWriteRate : s.diskWriteRate
   return [
-    { key: 'cpu', label: t('platform.metrics.cpu'), current: `${(Number(cpuVal) || 0).toFixed(1)}%`, option: cpuOption.value },
-    { key: 'memory', label: t('platform.metrics.memory'), current: cont && s.containerMemLimit > 0 ? `${fmtBytes(s.containerMemUsed)} / ${fmtBytes(s.containerMemLimit)} · ${(Number(memVal) || 0).toFixed(1)}%` : `${(Number(memVal) || 0).toFixed(1)}%`, option: memoryOption.value },
+    { key: 'cpu', label: t('platform.metrics.cpu'), current: cpuCap ? `${pct(cpuVal)} · ${cpuCap}` : pct(cpuVal), option: cpuOption.value },
+    { key: 'memory', label: t('platform.metrics.memory'), current: memCurrent, option: memoryOption.value },
     { key: 'network', label: t('platform.metrics.network'), current: `↓ ${fmtRate(s.netDownlink)} · ↑ ${fmtRate(s.netUplink)}`, option: networkOption.value },
     { key: 'load', label: t('platform.metrics.load'), current: `${(Number(s.load1) || 0).toFixed(2)} / ${(Number(s.load5) || 0).toFixed(2)} / ${(Number(s.load15) || 0).toFixed(2)}`, option: loadOption.value },
-    { key: 'disk', label: t('platform.metrics.disk'), current: `${(Number(s.disk) || 0).toFixed(1)}%`, option: diskOption.value },
-    { key: 'diskIO', label: t('platform.metrics.diskIO'), current: `${t('platform.metrics.read')} ${fmtRate(s.diskReadRate)} · ${t('platform.metrics.write')} ${fmtRate(s.diskWriteRate)}`, option: diskIOOption.value },
-    { key: 'swap', label: t('platform.metrics.swap'), current: cont && s.containerSwapUsed !== undefined ? `${fmtBytes(s.containerSwapUsed)} · ${(Number(swapVal) || 0).toFixed(1)}%` : `${(Number(swapVal) || 0).toFixed(1)}%`, option: swapOption.value },
+    { key: 'disk', label: t('platform.metrics.disk'), current: diskCurrent, option: diskOption.value },
+    { key: 'diskIO', label: t('platform.metrics.diskIO'), current: `${t('platform.metrics.read')} ${fmtRate(ioRead)} · ${t('platform.metrics.write')} ${fmtRate(ioWrite)}`, option: diskIOOption.value },
+    { key: 'swap', label: t('platform.metrics.swap'), current: swapCurrent, option: swapOption.value },
   ]
 })
 
@@ -266,8 +289,8 @@ const renderCharts = () => {
   fill(networkOption.value, 1, samples.map(i => Number(i.netUplink || 0).toFixed(2)))
   fill(loadOption.value, 0, samples.map(i => Number(i.load1 || 0).toFixed(2)))
   fill(diskOption.value, 0, samples.map(i => Number(i.disk).toFixed(2)))
-  fill(diskIOOption.value, 0, samples.map(i => Number(i.diskReadRate || 0).toFixed(2)))
-  fill(diskIOOption.value, 1, samples.map(i => Number(i.diskWriteRate || 0).toFixed(2)))
+  fill(diskIOOption.value, 0, samples.map(i => Number((cont && i.containerIOAvailable ? i.containerDiskReadRate : i.diskReadRate) || 0).toFixed(2)))
+  fill(diskIOOption.value, 1, samples.map(i => Number((cont && i.containerIOAvailable ? i.containerDiskWriteRate : i.diskWriteRate) || 0).toFixed(2)))
   fill(swapOption.value, 0, samples.map(i => Number(cont ? (i.containerSwap || 0) : (i.swap || 0)).toFixed(2)))
 }
 
