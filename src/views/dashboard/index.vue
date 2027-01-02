@@ -442,6 +442,8 @@
                     <v-sparkline
                       :width="(card1Width/12)*5"
                       :height="350-44-22.5-72"
+                      :min="0"
+                      :max="100"
                       :gradient="gradients"
                       gradient-direction="top"
                       :line-width="3"
@@ -477,6 +479,8 @@
                     <v-sparkline
                       :width="(card1Width/12)*5"
                       :height="350-44-22.5-72"
+                      :min="0"
+                      :max="100"
                       :gradient="gradients"
                       gradient-direction="top"
                       :line-width="3"

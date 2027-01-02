@@ -182,6 +182,8 @@ const makeOption = (unit, seriesDefs) => ({
   },
   yAxis: {
     type: 'value',
+    // 百分比图表固定 0-100% 比例，避免按数据最大值自动缩放导致看起来"满格"
+    ...(unit === '%' ? { min: 0, max: 100 } : { min: 0 }),
     splitLine: { lineStyle: { color: '#ffffff14' } },
     axisLabel: {
       fontSize: 10,
