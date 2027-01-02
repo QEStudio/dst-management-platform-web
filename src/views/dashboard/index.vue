@@ -428,17 +428,16 @@
                   <div>
                     <div class="fcc">
                       <v-icon icon="ri-cpu-line" />
-                      <span class="mr-2 ml-1">CPU</span>
+                      <span class="mr-2 ml-1">{{ t('dashboard.card2.roomCpu') }}</span>
                       <v-progress-linear
-                        :model-value="sysInfo.cpu"
+                        :model-value="Math.min(100, roomCpu)"
                         rounded
                         height="8"
-                        :indeterminate="sysInfo.cpu===0"
                         rounded-bar
                         color="grey-lighten-2"
                         class="w-33 ml-2"
                       />
-                      <span class="ml-2">{{ sysInfo.cpu.toFixed(1) }}%</span>
+                      <span class="ml-2">{{ roomCpu.toFixed(1) }}%</span>
                     </div>
                     <v-sparkline
                       :width="(card1Width/12)*5"
@@ -464,17 +463,16 @@
                   <div>
                     <div class="d-flex align-center justify-center">
                       <v-icon icon="ri-ram-2-line" />
-                      <span class="mr-2 ml-1">{{ t('dashboard.card2.memory') }}</span>
+                      <span class="mr-2 ml-1">{{ t('dashboard.card2.roomMem') }}</span>
                       <v-progress-linear
-                        :model-value="sysInfo.memory"
+                        :model-value="Math.min(100, roomMemPercent)"
                         rounded
                         height="8"
-                        :indeterminate="sysInfo.memory===0"
                         rounded-bar
                         color="grey-lighten-2"
                         class="w-33 ml-2"
                       />
-                      <span class="ml-2">{{ sysInfo.memory.toFixed(1) }}%</span>
+                      <span class="ml-2">{{ formatMemMB(roomMemMB) }} · {{ roomMemPercent.toFixed(1) }}%</span>
                     </div>
                     <v-sparkline
                       :width="(card1Width/12)*5"
@@ -494,6 +492,35 @@
                 </v-col>
               </v-row>
               <v-row
+                v-if="!mobile"
+                class="mt-2"
+              >
+                <v-col cols="12">
+                  <div class="text-caption text-medium-emphasis mb-1">
+                    {{ t('dashboard.card2.worldProcesses') }}
+                  </div>
+                  <div
+                    v-if="roomRunning"
+                    class="d-flex flex-wrap ga-2"
+                  >
+                    <v-chip
+                      v-for="w in roomWorlds"
+                      :key="w.worldID"
+                      size="small"
+                      variant="tonal"
+                    >
+                      {{ w.worldName }} · CPU {{ (Number(w.cpu) || 0).toFixed(1) }}% · {{ formatMemMB(w.memSizeMB) }}
+                    </v-chip>
+                  </div>
+                  <div
+                    v-else
+                    class="text-caption text-medium-emphasis"
+                  >
+                    {{ t('dashboard.card2.noProcess') }}
+                  </div>
+                </v-col>
+              </v-row>
+              <v-row
                 v-else
                 class="mt-4"
               >
@@ -503,10 +530,10 @@
                   style="height: 240px"
                 >
                   <v-progress-circular
-                    :model-value="sysInfo.cpu.toFixed(1)"
+                    :model-value="Math.min(100, roomCpu).toFixed(1)"
                     :size="140"
                     :width="10"
-                    :color="getProgressColor(sysInfo.cpu)"
+                    :color="getProgressColor(Math.min(100, roomCpu))"
                     rounded
                   >
                     <div class="d-flex flex-column align-center justify-center">
@@ -514,7 +541,7 @@
                         <span>CPU</span>
                       </div>
                       <div>
-                        {{ sysInfo.cpu.toFixed(1) }}%
+                        {{ roomCpu.toFixed(1) }}%
                       </div>
                     </div>
                   </v-progress-circular>
@@ -525,18 +552,18 @@
                   style="height: 240px"
                 >
                   <v-progress-circular
-                    :model-value="sysInfo.memory.toFixed(1)"
+                    :model-value="Math.min(100, roomMemPercent).toFixed(1)"
                     :size="140"
                     :width="10"
-                    :color="getProgressColor(sysInfo.memory)"
+                    :color="getProgressColor(Math.min(100, roomMemPercent))"
                     rounded
                   >
                     <div class="d-flex flex-column align-center justify-center">
                       <div>
-                        <span>{{ t('dashboard.card2.memory') }}</span>
+                        <span>{{ t('dashboard.card2.roomMem') }}</span>
                       </div>
                       <div>
-                        {{ sysInfo.memory.toFixed(1) }}%
+                        {{ roomMemPercent.toFixed(1) }}%
                       </div>
                     </div>
                   </v-progress-circular>
@@ -1315,6 +1342,18 @@ const getBannedModIDs = async () => {
 const sysInfo = ref()
 const gradients = ['#f72047', '#ffd200', '#1feaea']
 
+// 系统信息面板改显当前房间的世界进程汇总（无 room 数据时回退宿主机口径）
+const roomInfo = computed(() => sysInfo.value?.room || null)
+const roomWorlds = computed(() => roomInfo.value?.worlds || [])
+const roomRunning = computed(() => !!roomInfo.value?.running)
+const roomCpu = computed(() => Number(roomInfo.value?.cpuTotal) || 0)
+const roomMemMB = computed(() => Number(roomInfo.value?.memTotalMB) || 0)
+const roomMemPercent = computed(() => Number(roomInfo.value?.memPercent) || 0)
+const formatMemMB = mb => {
+  const n = Number(mb) || 0
+  return n >= 1024 ? `${(n / 1024).toFixed(2)} GB` : `${n.toFixed(0)} MB`
+}
+
 const cpuList = ref(Array(30).fill(0))
 const memoryList = ref(Array(30).fill(0))
 
@@ -1322,11 +1361,13 @@ const getSysInfo = async () => {
   if (globalStore.room.id === 0) {
     return
   }
-  const response = await dashboardApi.info.sys.get()
+  const response = await dashboardApi.info.sys.get({ roomID: globalStore.room.id })
   if (!response.data) return
 
-  const cpu = Number(response.data.cpu) || 0
-  const memory = Number(response.data.memory) || 0
+  // 有房间进程汇总时面板与滚动曲线都按房间口径，否则回退宿主机(容器)系统值
+  const room = response.data.room
+  const cpu = room ? (Number(room.cpuTotal) || 0) : (Number(response.data.cpu) || 0)
+  const memory = room ? (Number(room.memPercent) || 0) : (Number(response.data.memory) || 0)
 
   sysInfo.value = {
     ...response.data,
