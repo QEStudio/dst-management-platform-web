@@ -21,6 +21,7 @@
             <v-btn
               value="container"
               size="small"
+              style="min-width: 84px"
               :disabled="!containerAvailable"
             >
               {{ t('platform.metrics.scopeContainer') }}
@@ -28,6 +29,7 @@
             <v-btn
               value="host"
               size="small"
+              style="min-width: 68px"
             >
               {{ t('platform.metrics.scopeHost') }}
             </v-btn>
